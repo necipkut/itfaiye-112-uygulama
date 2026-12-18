@@ -8,6 +8,27 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <div id="hataKutu" hidden></div>
+  <script>
+    /* Beyaz ekran yerine hatayı göster */
+    (function () {
+      var son = '';
+      function goster(m) {
+        son = String(m);
+        var k = document.getElementById('hataKutu');
+        if (!k) return;
+        k.hidden = false;
+        k.innerHTML = '<b>Uygulama açılamadı</b><br><small></small><br><button onclick="location.reload()">Yeniden dene</button>';
+        k.querySelector('small').textContent = son;
+      }
+      window.addEventListener('error', function (e) { goster((e.message || 'hata') + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')'); });
+      window.addEventListener('unhandledrejection', function (e) { goster('Söz hatası: ' + ((e.reason && e.reason.message) || e.reason)); });
+      setTimeout(function () {
+        var g = document.getElementById('giris'), u = document.getElementById('uygulama');
+        if (g && u && g.hidden && u.hidden) goster(son || 'Sayfa 6 saniyede açılmadı (internet veya sunucu sorunu olabilir).');
+      }, 6000);
+    })();
+  </script>
   <form id="giris" class="giris" hidden>
     <div class="giris-kutu">
       <h1>Seydişehir İtfaiyesi</h1>
