@@ -83,35 +83,55 @@
   const asamaSaat = (v, k) => (k === 'cikis' ? v.dispatches[0]?.time : v[k]);
   const kisa = (t) => String(t || '').slice(0, 5);
 
+  const IK = {
+    dosya: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    saat: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    arac: '<path d="M3 16V7a1 1 0 0 1 1-1h10v10M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    damla: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    yol: '<path d="M3 11l18-8-8 18-2-8z"/>',
+    tik: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    kalem: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    rapor: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
+  };
+  const ik = (n) => `<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[n]}</svg>`;
+  const HIDRANT = 'https://itfaiyeseydisehir-ia.github.io/seydisehir-hidrant-takip-sistemi/';
+  const bolum = (ikon, ad, icerik) => `<section class="blk"><h4>${ik(ikon)}${ad}</h4>${icerik}</section>`;
+  const sat = (e, d) => `<div class="sat"><span>${e}</span><b>${d}</b></div>`;
+
   function kart(v) {
     const id = esc(v.id);
     const tel = String(v.telefon || '').replace(/[^\d+]/g, '');
     const harita = 'https://yandex.com/maps/?text=' + encodeURIComponent(`${v.adres || ''} ${v.adres_not || ''}`);
     const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
-    const dugme = ([k, ad]) => {
+    const adim = ([k, ad]) => {
       const t = asamaSaat(v, k);
-      return t
-        ? `<button class="btn adim tamam" data-is="${k}">✓ ${ad}<small>${esc(kisa(t))}</small></button>`
-        : `<button class="btn adim bekle ${siradaki && siradaki[0] === k ? 'sira' : ''}" data-is="${k}">${ad}<small>Kaydet</small></button>`;
+      if (t) return `<li class="ad tamam"><i>${ik('tik')}</i><span>${ad}</span><button data-is="${k}" class="saat-et" aria-label="${ad} saatini düzelt">${esc(kisa(t))}${ik('kalem')}</button></li>`;
+      if (siradaki && siradaki[0] === k) return `<li class="ad sira"><i></i><span>${ad}</span><button data-is="${k}" class="kaydet">ŞİMDİ KAYDET</button></li>`;
+      return `<li class="ad"><i></i><span>${ad}</span><button data-is="${k}" class="kucuk">Kaydet</button></li>`;
     };
     const raporlu = v.report || raporlar.has(String(v.id));
+    const araclar = v.dispatches.length
+      ? `<div class="cip">${v.dispatches.map((d) => `<span>${ik('arac')}${esc(d.plate)}</span>`).join('')}</div>`
+      : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
     return `<article class="kart ${v.donus ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
-      <div class="meta"><span>#${id} · ${esc(v.tur)}</span><span>Çağrı ${esc(v.cagri_zamani)}</span></div>
-      <h3>${esc(v.tanim)}</h3>
-      <p>${esc(v.aciklama)}</p>
-      <div class="adres">${esc(v.adres)}</div>
-      <div class="not">${esc(v.adres_not)}</div>
-      <div class="satir">
-        <a class="btn" target="_blank" rel="noopener" href="${esc(harita)}">Yol tarifi</a>
-        ${tel.length >= 10 ? `<a class="btn" href="tel:${tel}">İhbarcıyı ara</a>` : ''}
+      <div class="kapak">
+        <div class="kapak-ust"><span class="tur">${esc(v.tur)}</span><span class="durum-rozet">${v.donus ? 'TAMAMLANDI' : 'AÇIK VAKA'}</span></div>
+        <h3>${esc(v.tanim)}</h3>
+        <div class="kapak-alt"><span>Vaka No <b>#${id}</b></span><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
-      ${v.dispatches.length ? `<div class="not">Araçlar: ${v.dispatches.map((d) => esc(d.plate)).join(', ')}</div>` : ''}
-      <div class="adimlar">${ASAMALAR.map(dugme).join('')}</div>
-      <div class="alt-islem">
-        ${v.dispatches.length && !v.donus ? '<button class="btn" data-is="arac">Araç ekle</button>' : ''}
-        <button class="btn" data-is="saat">Manuel Saat Gir/Düzelt</button>
-        <button class="btn ana tam" data-is="rapor">${raporlu ? 'Olay yeri raporu ✓ (düzenle)' : 'Olay yeri raporu'}</button>
+      <div class="govde">
+        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
+        ${bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : ''))}
+        ${bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
+          `<div class="satir"><a class="btn ikili" target="_blank" rel="noopener" href="${esc(harita)}">${ik('yol')}Yol tarifi</a><a class="btn ikili" target="_blank" rel="noopener" href="${HIDRANT}">${ik('damla')}Hidrant</a></div>`)}
+        ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
+        ${bolum('arac', 'OPERASYON', araclar + (v.dispatches.length && !v.donus ? `<button class="btn ikili" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
+        ${bolum('saat', 'ZAMAN ÇİZELGESİ', `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>
+          <button class="btn ikili" data-is="saat">${ik('kalem')}Manuel Saat Gir/Düzelt</button>`)}
       </div>
+      <button class="rapor-btn" data-is="rapor">${ik('rapor')}${raporlu ? 'Olay yeri raporu ✓ · düzenle' : 'Olay yeri raporu'}</button>
     </article>`;
   }
 
