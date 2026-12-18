@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https://gnufozcowbsrhcxbwhkf.supabase.co wss://gnufozcowbsrhcxbwhkf.supabase.co; script-src 'self' 'unsafe-inline'">
+  <title>Seydişehir İtfaiye 112</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <form id="giris" class="giris" hidden>
+    <div class="giris-kutu">
+      <h1>Seydişehir İtfaiyesi</h1>
+      <p>112 Vaka Takip</p>
+      <label>E-posta<input id="eposta" type="email" required autocomplete="username"></label>
+      <label>Şifre<input id="sifre" type="password" required autocomplete="current-password"></label>
+      <button class="btn ana">Giriş yap</button>
+      <div id="girisHata" class="hata" role="alert"></div>
+    </div>
+  </form>
+
+  <div id="uygulama" hidden>
+    <header>
+      <div><strong>Seydişehir İtfaiyesi</strong><span id="durum"></span></div>
+      <div id="hazir" class="rozet"></div>
+    </header>
+    <div id="uyarilar" aria-live="polite"></div>
+    <main>
+      <section id="s-vakalar">
+        <h2>Açık vakalar</h2><div id="acik"></div>
+        <details><summary>Tamamlanan vakalar</summary><div id="biten"></div></details>
+      </section>
+      <section id="s-araclar" hidden><h2>Araçlar</h2><div id="filo" class="filo"></div></section>
+      <section id="s-hidrant" hidden>
+        <h2>Hidrantlar</h2>
+        <p class="not">Güncel hidrant bilgisi Hidrant Takip Sistemi’nden açılır.</p>
+        <a class="btn ana" target="_blank" rel="noopener" href="https://itfaiyeseydisehir-ia.github.io/seydisehir-hidrant-takip-sistemi/">Hidrant haritasını aç</a>
+      </section>
+      <section id="s-ayarlar" hidden>
+        <h2>Ayarlar</h2>
+        <p id="bildirimDurumu" class="not"></p>
+        <p class="not">Zil sesini değiştirmek için: Telefon Ayarları → Uygulamalar → Konya Itfaiye 112 → Bildirimler → Vaka Bildirimi → Ses.</p>
+        <button id="cikisYap" class="btn">Oturumu kapat</button>
+      </section>
+    </main>
+    <nav>
+      <button data-s="vakalar" aria-current="page">Vakalar</button>
+      <button data-s="araclar">Araçlar</button>
+      <button data-s="hidrant">Hidrant</button>
+      <button data-s="ayarlar">Ayarlar</button>
+    </nav>
+  </div>
+
+  <dialog id="dlgArac"><form method="dialog">
+    <h3>Çıkan araçlar</h3><div id="aracListe" class="secim"></div>
+    <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button class="btn ana" value="tamam">Çıkışı kaydet</button></div>
+  </form></dialog>
+
+  <dialog id="dlgSaat"><form method="dialog">
+    <h3>Saati düzelt</h3>
+    <label>Aşama<select id="saatAlan"><option value="varis">Olay yerine varış</option><option value="ayrilis">Olay yerinden ayrılış</option><option value="donus">İstasyona dönüş</option></select></label>
+    <label>Saat<input id="saatDeger" type="time"></label>
+    <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button class="btn ana" value="tamam">Kaydet</button></div>
+  </form></dialog>
+
+  <dialog id="dlgRapor"><form method="dialog">
+    <h3>Olay yeri raporu</h3>
+    <label>Sonuç<select id="rOzet"><option>Söndürme ve soğutma tamamlandı</option><option>Trafik kazası kurtarma yapıldı</option><option>Asılsız ihbar / müdahale gerekmedi</option><option>Takviye ekip talep edildi</option></select></label>
+    <label>Not<textarea id="rNot" rows="3"></textarea></label>
+    <label>Fotoğraf / video<input id="rDosya" type="file" accept="image/*,video/*" multiple></label>
+    <div id="rDurum" class="not"></div>
+    <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button id="rKaydet" type="button" class="btn ana">Kaydet</button></div>
+  </form></dialog>
+
+  <div id="tost" hidden role="status"></div>
+  <script src="supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
