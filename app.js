@@ -14,12 +14,14 @@
   let kuyruk = oku('kuyruk', []);       // henüz gönderilemeyen işlemler
   let bagli = false, santralSn = null, sonAlis = oku('sonAlis', null), token = oku('fcm', null);
   let gonderiliyor = false, basladi = false, sonCizim = '';
+  let raporlar = new Set(oku('raporlar', []));
 
   /* ---------- Veri: sunucu + bekleyen işlemler ---------- */
   function uygula(liste, { fn, a }) {
     const v = liste.find((x) => String(x.id) === a.p_id);
     if (!v) return;
     if (fn === 'vaka_asama' && (a.p_duzelt || !v[a.p_alan])) v[a.p_alan] = a.p_saat;
+    if (fn === 'vaka_cikis_saat') v.dispatches = v.dispatches.map((d) => ({ ...d, time: a.p_saat }));
     if (fn === 'vaka_cikis') a.p_araclar.forEach((p) => { if (!v.dispatches.some((d) => d.plate === p)) v.dispatches.push({ plate: p, time: a.p_saat }); });
   }
 
@@ -59,6 +61,8 @@
     const { data, error } = await sb.from('vakalar').select('*').order('created_at', { ascending: false }).limit(50);
     bagli = !error;
     if (!error) {
+      const r = await sb.from('olay_raporlari').select('vaka_no').limit(300);
+      if (!r.error) { raporlar = new Set(r.data.map((x) => String(x.vaka_no))); yaz('raporlar', [...raporlar]); }
       sunucu = data;
       sonAlis = saat();
       yaz('vakalar', data); yaz('sonAlis', sonAlis);
@@ -69,21 +73,29 @@
   }
 
   /* ---------- Ekran ---------- */
-  function sonrakiAdim(v) {
-    if (!v.dispatches.length) return ['arac', 'ARAÇ ÇIKIŞI'];
-    if (!v.varis) return ['varis', 'OLAY YERİNE VARDIK'];
-    if (!v.ayrilis) return ['ayrilis', 'OLAY YERİNDEN AYRILDIK'];
-    if (!v.donus) return ['donus', 'İSTASYONA DÖNDÜK'];
-    return null;
-  }
+  const ASAMALAR = [
+    ['cikis', 'İstasyondan çıkış'],
+    ['varis', 'Olay yerine varış'],
+    ['ayrilis', 'Olay yerinden ayrılış'],
+    ['yol_donus', 'Yoldan dönüş'],
+    ['donus', 'İstasyona dönüş'],
+  ];
+  const asamaSaat = (v, k) => (k === 'cikis' ? v.dispatches[0]?.time : v[k]);
+  const kisa = (t) => String(t || '').slice(0, 5);
 
   function kart(v) {
-    const adim = sonrakiAdim(v);
     const id = esc(v.id);
     const tel = String(v.telefon || '').replace(/[^\d+]/g, '');
     const harita = 'https://yandex.com/maps/?text=' + encodeURIComponent(`${v.adres || ''} ${v.adres_not || ''}`);
-    const asama = (ad, z) => `<div class="${z ? 'tamam' : ''}">${ad}<b>${z ? esc(String(z).slice(0, 5)) : '—'}</b></div>`;
-    return `<article class="kart ${v.donus ? 'bitti' : ''}" data-id="${id}">
+    const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
+    const dugme = ([k, ad]) => {
+      const t = asamaSaat(v, k);
+      return t
+        ? `<button class="btn adim tamam" data-is="${k}">✓ ${ad}<small>${esc(kisa(t))}</small></button>`
+        : `<button class="btn adim bekle ${siradaki && siradaki[0] === k ? 'sira' : ''}" data-is="${k}">${ad}<small>Kaydet</small></button>`;
+    };
+    const raporlu = v.report || raporlar.has(String(v.id));
+    return `<article class="kart ${v.donus ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="meta"><span>#${id} · ${esc(v.tur)}</span><span>Çağrı ${esc(v.cagri_zamani)}</span></div>
       <h3>${esc(v.tanim)}</h3>
       <p>${esc(v.aciklama)}</p>
@@ -93,13 +105,12 @@
         <a class="btn" target="_blank" rel="noopener" href="${esc(harita)}">Yol tarifi</a>
         ${tel.length >= 10 ? `<a class="btn" href="tel:${tel}">İhbarcıyı ara</a>` : ''}
       </div>
-      <div class="asamalar">${asama('Çıkış', v.dispatches[0]?.time)}${asama('Varış', v.varis)}${asama('Ayrılış', v.ayrilis)}${asama('Dönüş', v.donus)}</div>
       ${v.dispatches.length ? `<div class="not">Araçlar: ${v.dispatches.map((d) => esc(d.plate)).join(', ')}</div>` : ''}
-      ${adim ? `<button class="btn ana buyuk" data-is="${adim[0]}">${adim[1]}</button>` : ''}
-      <div class="satir">
+      <div class="adimlar">${ASAMALAR.map(dugme).join('')}</div>
+      <div class="alt-islem">
         ${v.dispatches.length && !v.donus ? '<button class="btn" data-is="arac">Araç ekle</button>' : ''}
-        <button class="btn" data-is="saat">Saat düzelt</button>
-        <button class="btn" data-is="rapor">${v.report ? 'Rapor ✓' : 'Rapor'}</button>
+        <button class="btn" data-is="saat">Manuel Saat Gir/Düzelt</button>
+        <button class="btn ana tam" data-is="rapor">${raporlu ? 'Olay yeri raporu ✓ (düzenle)' : 'Olay yeri raporu'}</button>
       </div>
     </article>`;
   }
@@ -118,7 +129,7 @@
     $('hazir').textContent = `${ARACLAR.filter((p) => !b.has(p)).length}/${ARACLAR.length} araç hazır`;
 
     // Değişmediyse kartları yeniden çizme (dokunma sırasında düğme kaymasın)
-    const imza = JSON.stringify(l);
+    const imza = JSON.stringify(l) + [...raporlar].join();
     if (imza !== sonCizim) {
       sonCizim = imza;
       $('acik').innerHTML = l.filter((v) => !v.donus).map(kart).join('') || '<p class="not">Açık vaka yok.</p>';
@@ -133,28 +144,37 @@
   }
 
   /* ---------- Vaka işlemleri ---------- */
-  let secili = null;
+  let secili = null, bekleyen = null;
+  const vakaBul = (id) => vakalar().find((x) => String(x.id) === id);
+
   document.querySelector('main').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-is]');
     if (!b) return;
-    secili = b.closest('.kart').dataset.id;
-    const v = vakalar().find((x) => String(x.id) === secili);
+    const kartEl = b.closest('.kart');
+    secili = kartEl.dataset.id;
+    const v = vakaBul(secili);
     const is = b.dataset.is;
-    if (is === 'arac') {
+    if (is === 'arac' || (is === 'cikis' && !v.dispatches.length)) {
       const dolu = mesgul(vakalar());
       $('aracListe').innerHTML = ARACLAR.map((p) => `<label><input type="checkbox" value="${p}" ${dolu.has(p) ? 'disabled' : ''}>${p}</label>`).join('');
       $('dlgArac').returnValue = ''; $('dlgArac').showModal();
-    } else if (is === 'saat') {
-      $('saatDeger').value = saat().slice(0, 5);
-      $('dlgSaat').returnValue = ''; $('dlgSaat').showModal();
+    } else if (is === 'saat' || asamaSaat(v, is)) {
+      saatPenceresi(v);
     } else if (is === 'rapor') {
-      $('rOzet').selectedIndex = 0;
-      if (v.report?.summary) $('rOzet').value = v.report.summary;
-      $('rNot').value = v.report?.notes || ''; $('rDosya').value = ''; $('rDurum').textContent = '';
-      $('dlgRapor').showModal();
-    } else if (confirm(`${b.textContent.trim()}\nSaat ${saat().slice(0, 5)} olarak kaydedilsin mi?`)) {
-      islem('vaka_asama', { p_id: secili, p_alan: is, p_saat: saat(), p_duzelt: false });
+      raporAc(v, kartEl.dataset.tanim);
+    } else {
+      bekleyen = is;
+      $('onayBaslik').textContent = ASAMALAR.find(([k]) => k === is)[1];
+      $('onaySaat').textContent = saat().slice(0, 5);
+      $('dlgOnay').returnValue = ''; $('dlgOnay').showModal();
     }
+  });
+
+  $('dlgOnay').addEventListener('close', () => {
+    if ($('dlgOnay').returnValue === 'tamam' && bekleyen) {
+      islem('vaka_asama', { p_id: secili, p_alan: bekleyen, p_saat: saat(), p_duzelt: false });
+    }
+    bekleyen = null;
   });
 
   $('dlgArac').addEventListener('close', () => {
@@ -163,34 +183,39 @@
     if (p.length) islem('vaka_cikis', { p_id: secili, p_araclar: p, p_saat: saat() });
   });
 
+  /* Manuel saat: beş aşamanın hepsi tek pencerede */
+  const SAAT_KUTU = { cikis: 'sCikis', varis: 'sVaris', ayrilis: 'sAyrilis', yol_donus: 'sYol', donus: 'sDonus' };
+  function saatPenceresi(v) {
+    Object.entries(SAAT_KUTU).forEach(([k, id]) => { $(id).value = kisa(asamaSaat(v, k)); });
+    $('sCikis').disabled = !v.dispatches.length;
+    $('sCikisNot').hidden = !!v.dispatches.length;
+    $('dlgSaat').returnValue = ''; $('dlgSaat').showModal();
+  }
+
   $('dlgSaat').addEventListener('close', () => {
-    if ($('dlgSaat').returnValue === 'tamam' && $('saatDeger').value) {
-      islem('vaka_asama', { p_id: secili, p_alan: $('saatAlan').value, p_saat: $('saatDeger').value + ':00', p_duzelt: true });
-    }
+    if ($('dlgSaat').returnValue !== 'tamam') return;
+    const v = vakaBul(secili);
+    if (!v) return;
+    let n = 0;
+    Object.entries(SAAT_KUTU).forEach(([k, id]) => {
+      const yeni = $(id).value;
+      if (!yeni || $(id).disabled || yeni === kisa(asamaSaat(v, k))) return;
+      n++;
+      if (k === 'cikis') islem('vaka_cikis_saat', { p_id: secili, p_saat: yeni + ':00' });
+      else islem('vaka_asama', { p_id: secili, p_alan: k, p_saat: yeni + ':00', p_duzelt: true });
+    });
+    if (n) tost('Saat kaydedildi.');
   });
 
-  $('rKaydet').onclick = async () => {
-    const id = secili, eski = sunucu.find((x) => String(x.id) === id)?.report;
-    const dosyalar = [...(eski?.files || [])];
-    $('rKaydet').disabled = true;
-    try {
-      const secilen = [...$('rDosya').files];
-      for (let i = 0; i < secilen.length; i++) {
-        $('rDurum').textContent = `Yükleniyor ${i + 1}/${secilen.length}…`;
-        const uzanti = (secilen[i].name.split('.').pop() || 'dat').replace(/\W/g, '');
-        const yol = `seydisehir/${id}/${Date.now()}_${i}.${uzanti}`;
-        const { error } = await sb.storage.from('olay-medya').upload(yol, secilen[i]);
-        if (error) throw error;
-        dosyalar.push(yol);
-      }
-      const rapor = { summary: $('rOzet').value, notes: $('rNot').value.trim(), files: dosyalar, filesCount: dosyalar.length };
-      const { error } = await sb.rpc('vaka_rapor', { p_id: id, p_rapor: rapor });
-      if (error) throw error;
-      $('dlgRapor').close(); tost('Rapor kaydedildi.'); yenile();
-    } catch (e) {
-      $('rDurum').textContent = 'KAYDEDİLEMEDİ: ' + e.message + ' — internet gelince tekrar deneyin.';
-    } finally { $('rKaydet').disabled = false; }
-  };
+  /* Olay yeri raporu: Telegram'daki rapor sayfası tam ekran açılır */
+  function raporAc(v, tanim) {
+    const adres = 'https://itfaiyeseydisehir-ia.github.io/olay-yeri-raporu/?vakaId=' + encodeURIComponent(v.id) + '&olayTanimi=' + encodeURIComponent(tanim || v.tanim || '');
+    $('raporBaslik').textContent = 'Rapor · #' + v.id;
+    $('raporDis').href = adres;
+    $('raporCerceve').src = adres;
+    $('raporPerde').hidden = false;
+  }
+  $('raporKapat').onclick = () => { $('raporPerde').hidden = true; $('raporCerceve').src = 'about:blank'; yenile(); };
 
   /* ---------- Menü, giriş, bildirim ---------- */
   document.querySelector('nav').addEventListener('click', (e) => {

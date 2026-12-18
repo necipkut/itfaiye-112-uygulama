@@ -31,3 +31,24 @@ dialog{width:min(440px,94vw);border:0;border-radius:14px;padding:18px;background
 .hata{color:var(--kirmizi);margin-top:10px}
 #tost{position:fixed;left:12px;right:12px;bottom:76px;z-index:30;background:#111827;color:#fff;padding:12px;border-radius:10px;text-align:center}
 .kart h3,.kart p,.adres{overflow-wrap:anywhere}
+
+/* Aşama düğmeleri */
+.adimlar{display:grid;gap:8px;margin:12px 0}
+.adim{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;margin:0;padding:10px 16px;font-size:17px;text-align:left}
+.adim small{font-weight:700;font-size:15px}
+.adim.bekle{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+.adim.tamam{background:#dcfce7;border-color:var(--yesil);color:#14532d}
+@media (prefers-color-scheme:dark){.adim.tamam{background:#12351f;color:#bbf7d0}}
+.adim.sira{box-shadow:0 0 0 3px #fca5a5}
+.alt-islem{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alt-islem .tam{grid-column:1/-1}
+.onay-saat{font-size:34px;font-weight:800;text-align:center;margin:10px 0}
+.saat-izgara{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+@media (max-width:360px){.saat-izgara{grid-template-columns:1fr}}
+/* Rapor: tam ekran */
+#raporPerde{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.rapor-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#7f1d1d;color:#fff}
+.rapor-bar strong{flex:1;text-align:center;font-size:15px}
+.rapor-bar .btn{width:auto;min-height:40px;margin:0;padding:8px 12px;font-size:14px}
+#raporCerceve{flex:1;width:100%;border:0;background:#fff}
+dialog{max-height:92vh;overflow:auto}

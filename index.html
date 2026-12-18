@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https://gnufozcowbsrhcxbwhkf.supabase.co wss://gnufozcowbsrhcxbwhkf.supabase.co; script-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https://gnufozcowbsrhcxbwhkf.supabase.co wss://gnufozcowbsrhcxbwhkf.supabase.co; script-src 'self' 'unsafe-inline'; frame-src https://itfaiyeseydisehir-ia.github.io">
   <title>Seydişehir İtfaiye 112</title>
   <link rel="stylesheet" href="app.css">
 </head>
@@ -56,21 +56,34 @@
     <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button class="btn ana" value="tamam">Çıkışı kaydet</button></div>
   </form></dialog>
 
-  <dialog id="dlgSaat"><form method="dialog">
-    <h3>Saati düzelt</h3>
-    <label>Aşama<select id="saatAlan"><option value="varis">Olay yerine varış</option><option value="ayrilis">Olay yerinden ayrılış</option><option value="donus">İstasyona dönüş</option></select></label>
-    <label>Saat<input id="saatDeger" type="time"></label>
+  <dialog id="dlgOnay"><form method="dialog">
+    <h3 id="onayBaslik"></h3>
+    <p id="onaySaat" class="onay-saat"></p>
     <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button class="btn ana" value="tamam">Kaydet</button></div>
   </form></dialog>
 
-  <dialog id="dlgRapor"><form method="dialog">
-    <h3>Olay yeri raporu</h3>
-    <label>Sonuç<select id="rOzet"><option>Söndürme ve soğutma tamamlandı</option><option>Trafik kazası kurtarma yapıldı</option><option>Asılsız ihbar / müdahale gerekmedi</option><option>Takviye ekip talep edildi</option></select></label>
-    <label>Not<textarea id="rNot" rows="3"></textarea></label>
-    <label>Fotoğraf / video<input id="rDosya" type="file" accept="image/*,video/*" multiple></label>
-    <div id="rDurum" class="not"></div>
-    <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button id="rKaydet" type="button" class="btn ana">Kaydet</button></div>
+  <dialog id="dlgSaat"><form method="dialog">
+    <h3>Manuel Saat Gir/Düzelt</h3>
+    <p class="not">Değiştirmek istediğiniz saati yazın. Boş bırakılan veya değişmeyen saatler kaydedilmez.</p>
+    <div class="saat-izgara">
+      <label>İstasyondan çıkış<input id="sCikis" type="time"></label>
+      <label>Olay yerine varış<input id="sVaris" type="time"></label>
+      <label>Olay yerinden ayrılış<input id="sAyrilis" type="time"></label>
+      <label>Yoldan dönüş<input id="sYol" type="time"></label>
+      <label>İstasyona dönüş<input id="sDonus" type="time"></label>
+    </div>
+    <p id="sCikisNot" class="not" hidden>İstasyondan çıkış saati için önce araç çıkışı kaydedilmeli.</p>
+    <div class="satir"><button class="btn" value="iptal">Vazgeç</button><button class="btn ana" value="tamam">Kaydet</button></div>
   </form></dialog>
+
+  <div id="raporPerde" hidden>
+    <div class="rapor-bar">
+      <button id="raporKapat" class="btn">‹ Kapat</button>
+      <strong id="raporBaslik">Olay yeri raporu</strong>
+      <a id="raporDis" class="btn" target="_blank" rel="noopener">Tarayıcıda aç</a>
+    </div>
+    <iframe id="raporCerceve" title="Olay yeri raporu" allow="camera; microphone; geolocation; fullscreen"></iframe>
+  </div>
 
   <div id="tost" hidden role="status"></div>
   <script src="supabase.js"></script>
