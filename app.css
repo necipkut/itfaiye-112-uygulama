@@ -106,25 +106,19 @@ dialog{max-height:92vh;overflow:auto}
 .ok-satir span{color:var(--yesil);font-size:20px}
 .giris details{margin-top:14px}.giris summary{cursor:pointer;padding:8px 0}
 #icapTani{position:absolute;left:0;right:0;top:0;z-index:5;padding:3px 8px;background:#000c;color:#7CFC8A;font:11px/1.3 monospace;pointer-events:none;overflow-wrap:anywhere}
-/* Otomatik giriş test ekranını gizle */
-#icapTani {
-    display: none !important;
-}
-/* İcap Takip tanı ekranını gizle */
-#icapTani {
-    display: none !important;
-}
 
-/* İcap Takip üst boşluk düzenlemesi */
-#icapEkran {
-    padding-top: 12px;
-    background: #eaeef4;
-    box-sizing: border-box;
-}
-
-#icapCerceve {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
+/* Modern uygulama gecisleri - yalnizca gorunum */
+:root{--ana-sekme-yukseklik:76px}
+#anaSekme{height:var(--ana-sekme-yukseklik);gap:9px;padding:8px 10px;background:var(--bg);border:0}
+#anaSekme button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;padding:5px 4px 9px;border:1px solid #ffffff40;border-radius:14px;color:#fff;font:750 clamp(11px,3.4vw,14px)/1.15 system-ui,sans-serif;letter-spacing:-.2px;box-shadow:0 3px 7px #0003,inset 0 1px 1px #ffffff45;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+#anaSekme button[data-ana="vaka"]{background:linear-gradient(145deg,#285b92,#163d69,#0c2545);--isik:#a4d8ff;--golge:#2563eb55}
+#anaSekme button[data-ana="icap"]{background:linear-gradient(145deg,#26765d,#14533f,#083a2a);--isik:#a7f3d0;--golge:#05966955}
+#anaSekme button::before{content:"";position:absolute;inset:1px 1px 50% 1px;border-radius:12px;background:linear-gradient(#ffffff25,transparent);pointer-events:none}
+#anaSekme button svg{width:21px;height:21px;flex-shrink:0}
+#anaSekme button[aria-current="page"]{color:#fff;border-color:var(--isik);box-shadow:0 0 0 1px var(--isik),0 4px 12px var(--golge),inset 0 1px 2px #ffffff50}
+#anaSekme button[aria-current="page"]::after{content:"";position:absolute;bottom:3px;left:35%;width:30%;height:3px;border-radius:10px;background:var(--isik);box-shadow:0 0 7px var(--isik)}
+#anaSekme button:active{transform:scale(.97)}
+#anaSekme button:focus-visible{outline:2px solid var(--yazi);outline-offset:2px}
+#icapTani{display:none!important}
+#icapEkran{top:calc(var(--hdr,68px) + var(--ana-sekme-yukseklik));padding-top:12px;background:var(--bg);box-sizing:border-box}
+#icapCerceve{display:block;width:100%;height:100%;border:0}
