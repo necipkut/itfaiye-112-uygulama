@@ -110,3 +110,21 @@ dialog{max-height:92vh;overflow:auto}
 #icapTani {
     display: none !important;
 }
+/* İcap Takip tanı ekranını gizle */
+#icapTani {
+    display: none !important;
+}
+
+/* İcap Takip üst boşluk düzenlemesi */
+#icapEkran {
+    padding-top: 12px;
+    background: #eaeef4;
+    box-sizing: border-box;
+}
+
+#icapCerceve {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
