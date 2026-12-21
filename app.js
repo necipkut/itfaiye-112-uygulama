@@ -380,6 +380,8 @@
       const ic = window.supabase.createClient(ICAP_API, ICAP_ANON, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
       const g = await ic.auth.signInWithPassword({ email: $('eposta').value.trim().toLowerCase(), password: $('sifre').value });
       if (g.error) throw new Error(/invalid|credentials/i.test(g.error.message) ? 'E-posta veya şifre hatalı. İcap Takip Sistemi\'ne kayıtlı olmanız gerekir.' : g.error.message);
+      const bag = await ic.rpc('hesabi_bagla');
+      if (bag.error) throw new Error('Personel hesabı bağlantısı kontrol edilemedi.');
       // 2) Sunucu, kişinin kayıtlı personel olduğunu doğrulayıp vaka oturumunu verir
       const o = await sb.functions.invoke('oturum-ac', { body: { token: g.data.session.access_token } });
       if (o.error || !o.data?.token_hash) throw new Error(o.data?.hata || 'Vaka sistemine giriş yapılamadı. Personel kaydınız bulunamadı olabilir.');
