@@ -122,7 +122,7 @@
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
     return `<article class="kart ${v.donus ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="kapak">
-        <div class="kapak-ust"><span class="tur">${esc(v.tur)}</span><span class="durum-rozet">${v.donus ? 'TAMAMLANDI' : 'AÇIK VAKA'}</span></div>
+        <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${v.donus ? 'TAMAMLANDI' : 'AÇIK VAKA'}</span></div>
         <h3>${esc(v.tanim)}</h3>
         <div class="kapak-alt"><span>Vaka No <b>#${id}</b></span><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
