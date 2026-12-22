@@ -285,6 +285,31 @@
     document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 's-' + b.dataset.s; });
   });
 
+  let cihazKayitHazir = false, cihazBaglamaIstek = null, cihazSonBag = null;
+  function cihazEsle() {
+    if (!cihazKayitHazir || !token || cikisAliyor || !basladi) return;
+    const oturum = oku('icapOturumDepo', null);
+    const anahtar = oturum?.access_token;
+    if (!anahtar) {
+      $('bildirimDurumu').textContent = 'Kişisel bildirim için İcap hesabınızla giriş yapın.';
+      return;
+    }
+    if (cihazBaglamaIstek || (cihazSonBag?.token === token && cihazSonBag?.anahtar === anahtar)) return;
+    const cihaz = token;
+    cihazBaglamaIstek = (async () => {
+      try {
+        const { data, error } = await sb.functions.invoke('oturum-ac', { body: {
+          islem: 'cihaz_bagla', token: anahtar, fcm_token: cihaz
+        } });
+        if (error || !data?.ok) throw new Error('Eşleştirme bekleniyor');
+        cihazSonBag = { token: cihaz, anahtar };
+        if (!cikisAliyor && token === cihaz) $('bildirimDurumu').textContent = 'Bildirim cihazı: ' + data.ad + ' ✓';
+      } catch (_) {
+        if (!cikisAliyor) $('bildirimDurumu').textContent = 'Kişisel bildirim eşleştirmesi bekleniyor. İcap sekmesini açın; gerekirse tekrar giriş yapın.';
+      }
+    })().finally(() => { cihazBaglamaIstek = null; });
+  }
+
   async function bildirimKur() {
     const P = window.Capacitor?.Plugins?.PushNotifications;
     const not = $('bildirimDurumu');
@@ -292,9 +317,12 @@
     // Bildirim kanalı: ses, titreşim telefonun ayarlarından herkesçe değiştirilebilir
     await P.createChannel({ id: 'vaka_bildirim', name: 'Vaka Bildirimi', importance: 5, visibility: 1, vibration: true });
     await P.addListener('registration', async ({ value }) => {
+      if (cikisAliyor) return;
       token = value; yaz('fcm', value);
       const { error } = await sb.rpc('cihaz_kaydet', { p_token: value, p_platform: 'android-v2' });
       not.textContent = error ? 'CİHAZ KAYDEDİLEMEDİ: ' + error.message : 'Bu cihaz vaka bildirimlerine kayıtlı.';
+      cihazKayitHazir = true;
+      cihazEsle();
     });
     await P.addListener('registrationError', () => { not.textContent = 'BİLDİRİM KAYDI BAŞARISIZ.'; });
     await P.addListener('pushNotificationReceived', yenile);
@@ -321,7 +349,9 @@
     sb.channel('vakalar-canli').on('postgres_changes', { event: '*', schema: 'public', table: 'vakalar' }, () => yenile()).subscribe();
     setInterval(yenile, 15000);
     window.addEventListener('online', yenile);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) yenile(); });
+    window.addEventListener('online', cihazEsle);
+    setInterval(cihazEsle, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { yenile(); cihazEsle(); } });
   }
 
   /* ---------- Tek giriş: icap hesabıyla hem vaka hem icap ---------- */
@@ -357,7 +387,7 @@
     if (e.origin !== ICAP_ORIGIN) return;
     const d = e.data || {};
     if (d.tip === 'icap-oturum-tamam') { tani('icap onayladı ✓'); icapOturum = null; clearInterval(icapTekrar); }
-    if (d.tip === 'icap-token' && d.access_token && d.refresh_token) { yaz('icapOturumDepo', { access_token: d.access_token, refresh_token: d.refresh_token, eposta: d.eposta }); tani('icap oturumu saklandı'); }
+    if (d.tip === 'icap-token' && e.source === $('icapCerceve').contentWindow && d.access_token && d.refresh_token && !cikisAliyor) { yaz('icapOturumDepo', { access_token: d.access_token, refresh_token: d.refresh_token, eposta: d.eposta }); tani('icap oturumu saklandı'); cihazEsle(); }
     if (d.tip === 'vaka-oturum-tamam') clearInterval(raporTekrar);
     if (d.tip === 'icap-cikis' && !cikisAliyor && basladi) tamCikis(false);   // icap sayfasından çıkış yapılırsa her yerden çıkılır
   });
@@ -366,6 +396,7 @@
   async function tamCikis(icapaBildir = true) {
     cikisAliyor = true;
     if (icapaBildir) { try { $('icapCerceve').contentWindow.postMessage({ tip: 'cikis' }, ICAP_ORIGIN); } catch (e) {} }
+    if (cihazBaglamaIstek) { try { await cihazBaglamaIstek; } catch (_) {} }
     if (token) { try { await sb.rpc('cihaz_sil', { p_token: token }); } catch (e) {} }
     try { await sb.auth.signOut(); } catch (e) {}
     localStorage.clear(); location.reload();
