@@ -1,5 +1,5 @@
 // Sayfa dosyalarını telefonda saklar: internet yokken de uygulama açılır, internet varken arkada yenilenir.
-const SURUM = 'v15-auth-links';
+const SURUM = 'v16-address-ui';
 const DOSYALAR = ['./', 'index.html', 'app.js', 'app.css', 'supabase.js'];
 
 self.addEventListener('install', (e) => {

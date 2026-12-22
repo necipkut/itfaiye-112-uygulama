@@ -130,7 +130,7 @@
         ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
         ${bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : ''))}
         ${bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
-          `<div class="satir"><a class="btn ikili b-yol" target="_blank" rel="noopener" href="${esc(harita)}">${ik('yol')}Yol tarifi</a><a class="btn ikili b-hid" target="_blank" rel="noopener" href="${HIDRANT}">${ik('damla')}Hidrant</a></div>`)}
+          `<div class="satir"><a class="btn ikili b-yol" target="_blank" rel="noopener" href="${esc(harita)}">${ik('yol')}Yol tarifi</a></div>`)}
         ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
         ${bolum('arac', 'OPERASYON', araclar + (v.dispatches.length && !v.donus ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
