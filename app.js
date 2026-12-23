@@ -483,8 +483,8 @@
     document.querySelectorAll('nav button').forEach((x) => x.removeAttribute('aria-current'));
     b.setAttribute('aria-current', 'page');
     document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 's-' + b.dataset.s; });
-    if (b.dataset.s === 'ayarlar') logYukle();
-    else { logIstek++; $('logListe').textContent=''; }
+    if (b.dataset.s === 'ayarlar') { logYukle(); if(izSahip) izOku(); else izPlanla(); }
+    else { izKapat(); logIstek++; $('logListe').textContent=''; }
   });
 
   let cihazKayitHazir = false, cihazBaglamaIstek = null, cihazSonBag = null;
@@ -505,7 +505,7 @@
           islem: 'cihaz_bagla', token: anahtar, fcm_token: cihaz
         } });
         if (error || !data?.ok) throw new Error('Eşleştirme bekleniyor');
-        cihazSonBag = { token: cihaz, anahtar };
+        cihazSonBag = { token: cihaz, anahtar }; izPlanla();
         if (!cikisAliyor && token === cihaz) $('bildirimDurumu').textContent = 'Bildirim cihazı: ' + data.ad + ' ✓';
       } catch (_) {
         if (!cikisAliyor) $('bildirimDurumu').textContent = 'Kişisel bildirim eşleştirmesi bekleniyor. İcap sekmesini açın; gerekirse tekrar giriş yapın.';
@@ -560,7 +560,7 @@
       try {
         const d=await webCall('kaydet',{subscription:sub.toJSON()});
         if(cikisAliyor||sub!==webSub) return;
-        webBound=t;
+        webBound=t; izPlanla();
         webNot().textContent='Bildirim cihazı: '+d.ad+' (iPhone) ✓';
         $('ivtsWebPushAktif').textContent='Bildirim kaydını yenile';
         $('ivtsWebPushTest').hidden=false;
@@ -648,7 +648,7 @@
   function baslat() {
     $('giris').hidden = true; $('uygulama').hidden = false;
     if (basladi) return;
-    basladi = true;
+    basladi = true; izPlanla();
     ciz(); yenile();
     const hdr = () => document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px');
     hdr(); addEventListener('resize', hdr); setTimeout(hdr, 500);
@@ -708,6 +708,8 @@
   async function tamCikis(icapaBildir = true) {
     if(cikisAliyor) return;
     cikisAliyor = true; yetkili=false;
+    clearTimeout(izZaman); izKapat(); izSahip=false;
+    await Promise.race([izYaz(true),new Promise(r=>setTimeout(r,1200))]);
     clearTimeout(tekrar); clearInterval(icapTekrar);
     logIstek++; $('logListe').textContent='';
     if (icapaBildir) { try { $('icapCerceve').contentWindow.postMessage({ tip: 'cikis' }, ICAP_ORIGIN); } catch (e) {} }
@@ -738,6 +740,7 @@
   yeniden.onclick=()=>kontrol();
   perde.append(bilgi,yeniden); document.body.append(perde);
   function bekle(m){
+    izKapat(); izHata=m.startsWith('Personel')?'Personel sorgusu':'Bağlantı veya doğrulama';
     yetkili=false;
     clearInterval(icapTekrar); clearInterval(raporTekrar);
     $('girisOk').hidden=true; $('giris').hidden=true; $('uygulama').hidden=true;
@@ -746,6 +749,7 @@
     tekrar=setTimeout(kontrol,Math.min(60000,3000*2**Math.min(deneme++,5)));
   }
   function yenidenGiris(m){
+    izSahip=false; izKapat();
     yetkili=false;
     if(basladi){ location.reload(); return; }
     perde.hidden=true; $('giris').hidden=false; $('girisHata').textContent=m;
@@ -792,7 +796,7 @@
       if(cikisAliyor) return;
       const degisti=icapOturum?.access_token!==s.access_token || !yetkili;
       esitle(s); deneme=0; yetkili=true; perde.hidden=true;
-      const acikti=basladi;
+      izPlanla(); const acikti=basladi;
       if(!acikti || $('uygulama').hidden) baslat();
       if(acikti && degisti){ icapOturumuGonder(); icapOturumTekrar(); cihazEsle(); yenile(); }
     }catch(e){
@@ -832,6 +836,70 @@
     } finally { dugme.disabled = false; giriliyor=false; }
   };
 
+  // Oturum 3: Kişisel İcap istemcisini kullanır. Bildirim göndermez.
+  let izSahip=false,izHata='',izSira=0,izZaman,izKayit=0;
+  const izPanel=document.createElement('section');
+  izPanel.hidden=true;
+  izPanel.style.cssText='margin:14px 0;padding:15px;background:white;color:#202631;border:1px solid #dde2e6;border-radius:16px';
+  izPanel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>Personel Oturum Takibi</strong><button type="button" style="padding:10px;border-radius:10px;background:#812123;color:white;border:0">Yenile</button></div><div aria-live="polite"></div>';
+  logPanel.before(izPanel);
+  const izAlan=izPanel.lastElementChild;
+  const izSaat=t=>t?new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  function izKapat(){
+    izSira++; izPanel.hidden=true; izAlan.textContent='';
+  }
+  function izGoster(liste){
+    const renk={'Açık':'#116844','Kapalı':'#a41d29','Belirsiz':'#835200'};
+    const say=Object.keys(renk).map(k=>'<span style="color:'+renk[k]+'">'+liste.filter(x=>x.durum===k).length+' '+k+'</span>').join(' · ');
+    izAlan.innerHTML='<div style="font-weight:700;margin:12px 0 4px">'+say+'</div><small>Sunucu kontrolü '+esc(izSaat(Date.now()))+' · Türkiye saati</small><p style="font-size:13px;color:#525f68">Açık, sunucuda İVTS oturum kaydı bulunduğunu gösterir. Eşleşme bilgisi son cihaz kontrolüne aittir. Bildirimin ulaştığını göstermez.</p>'+
+    liste.map(p=>{
+      const detay=(p.cihazlar||[]).map(c=>{
+        const hata=c.hata?'<br>Son hata kaydı · '+esc(c.hata)+' · '+esc(izSaat(c.hata_an)):'';
+        const cikis=c.cikis?'<br>Çıkış isteği · '+esc(izSaat(c.cikis)):'';
+        return '<div style="padding:6px 0">'+esc(c.tur)+' · '+esc(c.durum)+'<br>Son doğrulama · '+esc(izSaat(c.son))+'<br>Son bildirim kaydı · '+esc(c.bag)+cikis+hata+'</div>';
+      }).join('');
+      return '<details style="border-top:1px solid #e4e8eb;padding:12px 0;font-size:14px;line-height:1.5"><summary style="cursor:pointer"><b style="float:right;color:'+(renk[p.durum]||'#555')+'">'+esc(p.durum)+'</b><strong>'+esc(p.ad)+'</strong><br><span style="color:#52616d">'+(p.vardiya?esc(p.vardiya)+'. vardiya':'Vardiya tanımsız / gündüz')+'</span></summary>'+(detay||'Bu sürümden henüz kayıt yok.')+'</details>';
+    }).join('');
+  }
+  async function izOku(){
+    if(!izSahip || !yetkili || cikisAliyor || document.hidden || $('s-ayarlar').hidden) return izKapat();
+    const n=++izSira;
+    izPanel.hidden=false;
+    if(!izAlan.textContent) izAlan.textContent='Kontrol ediliyor…';
+    try{
+      const {data,error}=await ic.rpc('ivts_panel_v3');
+      if(n!==izSira || !yetkili || cikisAliyor) return;
+      if(error?.code==='42501'){izSahip=false;return izKapat();}
+      if(error || !Array.isArray(data)) throw Error();
+      const acik=[...izAlan.querySelectorAll('details[open]')].map(x=>x.querySelector('strong').textContent);
+      izGoster(data);
+      for(const x of izAlan.querySelectorAll('details')) x.open=acik.includes(x.querySelector('strong').textContent);
+    }catch(_){if(n===izSira) izAlan.textContent='Sunucuya ulaşılamadı. Durum doğrulanamadı.';}
+  }
+  function izPlanla(){
+    clearTimeout(izZaman);
+    if(yetkili && !cikisAliyor) izZaman=setTimeout(()=>izYaz(false),650);
+  }
+  async function izYaz(cikis){
+    if(!cikis && (!yetkili || cikisAliyor)) return;
+    const n=++izKayit;
+    try{
+      const tur=webApple()?'iPhone':/Android/i.test(navigator.userAgent)||window.Capacitor?.Plugins?.PushNotifications?'Android':'Web';
+      const t=icapOturum?.access_token;
+      let bag='Bilinmiyor';
+      if(tur==='iPhone') bag=window.Notification?.permission==='denied'?'Kapalı':webSub&&webBound===t?'Eşleşti':'Bekliyor';
+      if(tur==='Android') bag=cihazSonBag?.anahtar===t&&token&&cihazSonBag?.token===token?'Eşleşti':'Bekliyor';
+      const {data,error}=await ic.rpc('ivts_durum_v3',{tur_in:tur,bag_in:bag,eylem_in:cikis?'cikis':'kayit',hata_in:izHata});
+      if(n!==izKayit || cikisAliyor || !yetkili) return;
+      if(error) throw error;
+      izHata=''; izSahip=data===true;
+      if(izSahip) izOku(); else izKapat();
+    }catch(_){if(n===izKayit && izSahip && !izPanel.hidden) izAlan.textContent='Durum kaydı doğrulanamadı.';}
+  }
+  izPanel.querySelector('button').onclick=izOku;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) izKapat();});
+  setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
+
   // Ortak hesapla kişisel denetimi atlamaya izin verme.
   $('girisIst').closest('details')?.setAttribute('hidden','');
   $('girisIst').disabled=true;
@@ -839,7 +907,7 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Oturum 2</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Oturum 3</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
