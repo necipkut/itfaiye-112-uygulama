@@ -36,7 +36,29 @@
   const URL_ = 'https://gnufozcowbsrhcxbwhkf.supabase.co';
   const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdudWZvemNvd2JzcmhjeGJ3aGtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2MzI1MDQsImV4cCI6MjEwNTIwODUwNH0._KdQ6MvqPE0Mam2c_ozcwSyDmHW3Fc-9923lUKEEJic';
   const ARACLAR = ['42 CIB 29', '42 DDA 26', '42 BED 352', '42 CFS 14', '42 ZD 110', '42 R 0498', '42 AAJ 611', '42 AHA 36'];
-  const sb = window.supabase.createClient(URL_, ANON);
+  // Tanıya parola, JWT, e-posta ve refresh token yazılmaz.
+  const ivtsTaniKodlari=new Set(['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','user_banned','user_not_found','over_request_rate_limit','unexpected_failure','invalid_grant','bad_jwt','request_timeout']);
+  const ivtsTaniYaz=(tip,kod,status=0)=>{
+    try{localStorage.setItem('ivts-tani-v4-'+tip,JSON.stringify({kod, durum:status, zaman:new Date().toISOString()}));}catch(_){}
+  };
+  function ivtsFetch(tip){
+    return async (input,init)=>{
+      const url=new URL(typeof input==='string'?input:input.url||String(input));
+      const yenileme=url.pathname.endsWith('/auth/v1/token')&&url.searchParams.get('grant_type')==='refresh_token';
+      let res;
+      try{res=await fetch(input,init);}catch(e){if(yenileme) ivtsTaniYaz(tip,'ag_hatasi');throw e;}
+      if(!yenileme) return res;
+      if(res.ok){ivtsTaniYaz(tip,'yenilendi',200);return res;}
+      let body={};try{body=await res.clone().json();}catch(_){}
+      const raw=body.code||body.error_code||body.error;
+      ivtsTaniYaz(tip,ivtsTaniKodlari.has(raw)?raw:'http_hatasi',res.status);
+      // SDK'nın bazı geçici cevapları kalıcı Auth hatası saymasını önle.
+      if([408,425,429].includes(res.status)||res.status>=500)
+        return new Response(JSON.stringify({message:'Oturum yenileme geçici olarak bekliyor'}),{status:503,headers:{'Content-Type':'application/json'}});
+      return res;
+    };
+  }
+  const sb = window.supabase.createClient(URL_, ANON,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:ivtsFetch('vaka')}});
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch (e) { return v; } };
@@ -78,7 +100,7 @@
   // tutulur. Eski önbellekteki kopyaları da ilk açılışta temizle.
   const vakaKapali = (v) => !!(v.gorev_atanmadi_at || v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
   const gorevAtanmadiUygun = (v) => !vakaKapali(v) && !(v.dispatches || []).length && !String(v.varis ?? '').trim() && !String(v.ayrilis ?? '').trim();
-  const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '' });
+  const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '', aciklama: '' });
   const kapaliTemizle = (v) => vakaKapali(v) ? kisiselSil(v) : v;
   const vakaOnbellekYaz = (liste) => yaz('vakalar', liste.map(kisiselSil));
   const eskiVakalar = oku('vakalar', []);
@@ -271,7 +293,7 @@
         <div class="kapak-alt"><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
       <div class="govde">
-        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Vaka No', '#' + id) + sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
+        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Vaka No', '#' + id) + sat('Olay Türü', esc(v.tur)) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
         ${kapali
           ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">KVKK kapsamında vaka sonuçlandığında bu bilgiler kaldırılır.</p></div></div>'
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
@@ -344,7 +366,7 @@
     const v = vaka_(a.dataset.icap);
     // Çağrı saati ilk basan telefondan kaydedilir ve tüm telefonlarda görünür
     islem('vaka_asama', { p_id: a.dataset.icap, p_alan: 'icap_cagri', p_saat: saat(), p_duzelt: false });
-    icapBaglam = { vakaId: String(a.dataset.icap), tur: v?.tur || '', aciklama: v?.aciklama || '' };
+    icapBaglam = { vakaId: String(a.dataset.icap), tur: v?.tur || '', aciklama: '' };
     anaSekme('icap');
   });
   const vaka_ = (id) => vakalar().find((x) => String(x.id) === String(id));
@@ -647,7 +669,10 @@
 
   function baslat() {
     $('giris').hidden = true; $('uygulama').hidden = false;
-    if (basladi) return;
+    if (basladi) {
+      if(!icapYuklendi){icapYuklendi=true; $('icapCerceve').src=ICAP_URL;}
+      return;
+    }
     basladi = true; izPlanla();
     ciz(); yenile();
     const hdr = () => document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px');
@@ -718,17 +743,18 @@
     try {await webCikis();}catch(_){}
     await Promise.allSettled([sb.auth.signOut({scope:'local'}),ic.auth.signOut({scope:'local'})]);
     const diger=kuyruk.filter(k=>k.kimlik!==icapKimlik());
-    for(const k of ['icapOturumDepo','ivts-kisi-v2','sb-'+new URL(URL_).hostname.split('.')[0]+'-auth-token','kisi','vakalar','raporlar','sonAlis','fcm','kuyruk']) localStorage.removeItem(k);
+    for(const k of ['ivts-giris-v4','ivts-tani-v4-icap','ivts-tani-v4-vaka','icapOturumDepo','ivts-kisi-v2','sb-'+new URL(URL_).hostname.split('.')[0]+'-auth-token','kisi','vakalar','raporlar','sonAlis','fcm','kuyruk']) localStorage.removeItem(k);
     if(diger.length) yaz('kuyruk',diger);
     location.reload();
   }
 
   // İVTS 2 — kişisel oturumu sadece ana pencere yeniler.
-  const ic=window.supabase.createClient(ICAP_API,ICAP_ANON,{auth:{
+  const ic=window.supabase.createClient(ICAP_API,ICAP_ANON,{global:{fetch:ivtsFetch('icap')},auth:{
     storageKey:'ivts-kisi-v2',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false
   }});
   let yetkili=false, kontrolEdiliyor=false, giriliyor=false, tekrar, deneme=0;
   function esitle(s){
+    yaz('ivts-giris-v4',true);
     icapOturum={access_token:s.access_token,refresh_token:'ivts-host-v2',eposta:s.user.email};
     yaz('icapOturumDepo',{access_token:s.access_token,eposta:s.user.email});
   }
@@ -748,16 +774,27 @@
     perde.hidden=false; bilgi.textContent=m;
     tekrar=setTimeout(kontrol,Math.min(60000,3000*2**Math.min(deneme++,5)));
   }
-  function yenidenGiris(m){
-    izSahip=false; izKapat();
-    yetkili=false;
-    if(basladi){ location.reload(); return; }
-    perde.hidden=true; $('giris').hidden=false; $('girisHata').textContent=m;
+  function taniBilgisi(){
+    const x=oku('ivts-tani-v4-icap',null);
+    if(!x || ['yenilendi','giris_basarili'].includes(x.kod)) return '';
+    return ' · İcap '+x.kod+' (HTTP '+x.durum+') · '+new Date(x.zaman).toLocaleString('tr-TR');
   }
+  function yenidenGiris(m){
+    izSahip=false; izKapat(); yetkili=false;
+    clearInterval(icapTekrar);clearInterval(raporTekrar);
+    $('uygulama').hidden=true; $('girisOk').hidden=true;
+    $('raporPerde').hidden=true; $('raporCerceve').src='about:blank';
+    if(icapYuklendi){$('icapCerceve').src='about:blank';icapYuklendi=false;}
+    perde.hidden=true; $('giris').hidden=false;
+    $('girisHata').textContent=(m||'')+taniBilgisi();
+  }
+  let oturumYokDeneme=0;
+  let kontrolBolum='icap';
   async function kontrol(){
     if(kontrolEdiliyor || giriliyor || cikisAliyor) return;
     kontrolEdiliyor=true; clearTimeout(tekrar); yeniden.disabled=true;
     try{
+      kontrolBolum='icap';
       let r=await ic.auth.getSession();
       if(r.error) throw r.error;
       const eski=oku('icapOturumDepo',null);
@@ -773,16 +810,21 @@
         }
       }
       const s=r.data.session;
-      if(!s) return yenidenGiris(eski?'Oturum geçersiz. Tekrar giriş yapın.':'');
+      if(!s){
+        const onceden=eski || oku('ivts-giris-v4',false);
+        if(onceden && oturumYokDeneme++<2) return bekle('Kayıtlı oturum yeniden aranıyor.');
+        return yenidenGiris(onceden?'Bu cihazda geçerli kişisel oturum bulunamadı. Yeniden giriş gerekiyor.':'Kişisel hesabınızla giriş yapın.');
+      }
+      oturumYokDeneme=0;
       if(basladi && icapOturum?.eposta!==s.user.email) return location.reload();
       const q=await ic.from('personel').select('id,aktif').eq('auth_user_id',s.user.id).maybeSingle();
       if(q.error) throw q.error;
       if(cikisAliyor) return;
       if(!q.data && deneme<2) return bekle('Personel eşleşmesi yeniden kontrol ediliyor.');
       if(!q.data || q.data.aktif!==true){
-        if(basladi) return yenidenGiris('');
         return yenidenGiris('Aktif personel eşleşmesi doğrulanamadı. Yöneticiye başvurun.');
       }
+      kontrolBolum='vaka';
       const ist=await sb.auth.getSession();
       if(ist.error && ![400,401,403].includes(ist.error.status)) throw ist.error;
       if(!ist.data?.session){
@@ -801,9 +843,9 @@
       if(acikti && degisti){ icapOturumuGonder(); icapOturumTekrar(); cihazEsle(); yenile(); }
     }catch(e){
       if(!cikisAliyor) {
-        if([400,401,403].includes(e?.status) && /refresh_token_not_found|refresh_token_already_used|session_not_found/.test(e?.code||'')){
+        if(kontrolBolum==='icap' && ([400,401,403].includes(e?.status) && /^(refresh_token_not_found|refresh_token_already_used|session_not_found|session_expired|user_banned|user_not_found)$/.test(e?.code||'') || e?.name==='AuthSessionMissingError')){
           localStorage.removeItem('icapOturumDepo');
-          return yenidenGiris('Oturumu yeniden doğrulamak gerekiyor.');
+          return yenidenGiris('Kişisel oturumu Supabase kabul etmedi. Yeniden giriş gerekiyor.');
         }
         bekle('Oturum doğrulanamadı. Bağlantı yeniden deneniyor. Cihaz kaydı silinmedi.');
       }
@@ -828,6 +870,8 @@
       esitle(g.data.session); yetkili=true;
       $('sifre').value='';
       yaz('kisi', o.data.ad || '');
+      ivtsTaniYaz('icap','giris_basarili',200);
+      if(basladi){location.reload();return;}
       $('giris').hidden = true; $('girisOk').hidden = false;
       $('okIsim').textContent = o.data.ad ? 'Hoş geldiniz, ' + o.data.ad : 'Hoş geldiniz';
       setTimeout(() => { if(!yetkili || cikisAliyor) return; $('girisOk').hidden = true; baslat(); icapOturumTekrar(); }, 1800);
@@ -907,7 +951,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Oturum 3</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Oturum 4</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Oturum 4</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
