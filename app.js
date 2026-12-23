@@ -484,6 +484,7 @@
 
   let cihazKayitHazir = false, cihazBaglamaIstek = null, cihazSonBag = null;
   function cihazEsle() {
+    if (!window.Capacitor?.Plugins?.PushNotifications) { webEsle(); return; }
     if (!cihazKayitHazir || !token || cikisAliyor || !basladi) return;
     const oturum = oku('icapOturumDepo', null);
     const anahtar = oturum?.access_token;
@@ -507,10 +508,115 @@
     })().finally(() => { cihazBaglamaIstek = null; });
   }
 
+  // iPhone ana ekran web uygulaması: Android FCM yolundan tamamen ayrı.
+  const webPushKey = 'BPA4xKmAMkkcOMabXwxDDNPUTHbLwXJTRCECtzaW0atnKFCMpZgIu-MZfawC5ECCAnsSZgfLjMvC7EGevGWqYM0';
+  let webReg = null, webSub = null, webBusy = false, webBound = null, webOp = null;
+  const webStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const webApple = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const webNot = () => $('bildirimDurumu');
+  function webControls() {
+    if ($('ivtsWebPushKontrol')) return;
+    const el = document.createElement('div');
+    el.id = 'ivtsWebPushKontrol';
+    el.innerHTML = '<button type="button" class="btn" id="ivtsWebPushAktif">iPhone bildirimlerini etkinleştir</button><button type="button" class="btn" id="ivtsWebPushTest" hidden>Deneme bildirimi gönder</button>';
+    webNot().after(el);
+    $('ivtsWebPushAktif').disabled = true;
+    $('ivtsWebPushAktif').onclick = webAktif;
+    $('ivtsWebPushTest').onclick = async () => {
+      if (!webSub || webBusy || !webBound) return;
+      const btn = $('ivtsWebPushTest');
+      btn.disabled = true;
+      webNot().textContent = '5 saniye içinde deneme bildirimi gönderilecek. Ekranı kilitleyebilirsiniz.';
+      try {
+        await webCall('test', {endpoint:webSub.endpoint});
+        webNot().textContent = 'Deneme bildirimi gönderim servisine iletildi. Kilit ekranını kontrol edin.';
+      } catch (e) { webNot().textContent = e.message; }
+      finally { btn.disabled = false; }
+    };
+  }
+  async function webCall(islem, ekstra) {
+    const t = oku('icapOturumDepo', null)?.access_token;
+    if (!t) throw new Error('Bildirim için kendi İcap hesabınızla giriş yapın.');
+    const {data,error} = await sb.functions.invoke('ivts-webpush',{body:{islem,token:t,...ekstra}});
+    if (error || !data?.ok) {
+      let msg = 'iPhone bildirim sunucusuna ulaşılamadı. Tekrar deneyin.';
+      try { const e = await error.context.json(); if (e.hata) msg = e.hata; } catch (_) {}
+      throw new Error(msg);
+    }
+    return data;
+  }
+  function webEsle() {
+    if (!webSub || webBusy || cikisAliyor || !basladi || !webApple()) return;
+    const t=oku('icapOturumDepo',null)?.access_token;
+    if (!t) { webNot().textContent='Bildirim için kişisel İcap hesabınızla giriş yapın.'; return; }
+    if (webBound === t || webOp) return;
+    const sub = webSub;
+    webOp=(async()=>{
+      try {
+        const d=await webCall('kaydet',{subscription:sub.toJSON()});
+        if(cikisAliyor||sub!==webSub) return;
+        webBound=t;
+        webNot().textContent='Bildirim cihazı: '+d.ad+' (iPhone) ✓';
+        $('ivtsWebPushAktif').textContent='Bildirim kaydını yenile';
+        $('ivtsWebPushTest').hidden=false;
+      } catch(e) {
+        if(!cikisAliyor) { webBound=null; webNot().textContent=e.message; $('ivtsWebPushTest').hidden=true; }
+      }
+    })().finally(()=>{webOp=null;});
+    return webOp;
+  }
+  function webKeyBytes(s) {
+    return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+  }
+  async function webAktif() {
+    if (webBusy || cikisAliyor || !webReg) return;
+    webBusy=true;
+    $('ivtsWebPushAktif').disabled=true;
+    try {
+      // İzin isteği doğrudan kullanıcı dokunuşundan çağrılır, ağ isteği öncesinde.
+      if(Notification.permission==='denied') throw new Error('Bildirim izni kapalı. iPhone Ayarlar > Bildirimler bölümünden açın.');
+      webSub=await webReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:webKeyBytes(webPushKey)});
+      if(cikisAliyor) { await webSub.unsubscribe(); return; }
+      webBound=null;
+    } catch(e) {
+      webNot().textContent=e.message||'iPhone bildirimi etkinleştirilemedi.';
+      return;
+    } finally { webBusy=false; $('ivtsWebPushAktif').disabled=false; }
+    await webEsle();
+  }
+  async function webBildirimKur() {
+    if(!webApple()) { webNot().textContent='Bildirimler Android uygulamasında ve iPhone ana ekran uygulamasında kullanılabilir.'; return; }
+    const ipucu=webNot().nextElementSibling;
+    if(ipucu?.textContent.includes('Zil sesini')) ipucu.textContent='iPhone: Ayarlar → Bildirimler → Seydişehir İVTS → Sesler. iOS 16.4 veya üzeri ve ana ekran kurulumu gerekir.';
+    if(!webStandalone()) { webNot().textContent='Safari → Paylaş → Ana Ekrana Ekle. Bildirimleri ana ekran simgesinden açın.'; return; }
+    if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window)){
+      webNot().textContent='Web Push desteklenmiyor. iOS 16.4 veya üzeri gerekir.'; return;
+    }
+    webControls();
+    webNot().textContent='iPhone bildirim altyapısı hazırlanıyor…';
+    try {
+      webReg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Bildirim bileşeni hazırlanamadı. Uygulamayı yeniden açın.')),12000))]);
+      $('ivtsWebPushAktif').disabled=false;
+      if(Notification.permission==='denied'){webNot().textContent='Bildirim izni kapalı. iPhone Ayarlar > Bildirimler bölümünden açın.';return;}
+      webSub=await webReg.pushManager.getSubscription();
+      webNot().textContent='iPhone bildirimlerini etkinleştirmek için düğmeye dokunun.';
+      if(webSub&&Notification.permission==='granted') await webEsle();
+    } catch(e) { webNot().textContent=e.message; }
+  }
+  async function webCikis() {
+    if(window.Capacitor?.Plugins?.PushNotifications || !webApple()) return;
+    if(webOp) { try {await webOp;}catch(_){} }
+    const sub=webSub || await webReg?.pushManager.getSubscription().catch(()=>null);
+    if(!sub) return;
+    try {await webCall('sil',{endpoint:sub.endpoint});} catch(_) {}
+    try {await sub.unsubscribe();}catch(_) {}
+    webSub=null; webBound=null;
+  }
+
   async function bildirimKur() {
     const P = window.Capacitor?.Plugins?.PushNotifications;
     const not = $('bildirimDurumu');
-    if (!P) { not.textContent = 'Bildirimler yalnızca Android uygulamasında çalışır.'; return; }
+    if (!P) { await webBildirimKur(); return; }
     // Bildirim kanalı: ses, titreşim telefonun ayarlarından herkesçe değiştirilebilir
     await P.createChannel({ id: 'vaka_bildirim', name: 'Vaka Bildirimi', importance: 5, visibility: 1, vibration: true });
     await P.addListener('registration', async ({ value }) => {
@@ -596,6 +702,7 @@
     if (icapaBildir) { try { $('icapCerceve').contentWindow.postMessage({ tip: 'cikis' }, ICAP_ORIGIN); } catch (e) {} }
     if (cihazBaglamaIstek) { try { await cihazBaglamaIstek; } catch (_) {} }
     if (token) { try { await sb.rpc('cihaz_sil', { p_token: token }); } catch (e) {} }
+    await webCikis();
     try { await sb.auth.signOut(); } catch (e) {}
     localStorage.clear(); location.reload();
   }
