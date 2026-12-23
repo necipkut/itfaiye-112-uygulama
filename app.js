@@ -10,7 +10,15 @@
   const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const saat = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-  let sunucu = oku('vakalar', []);      // son alınan sunucu verisi
+  // KVKK: açık vakaların kişisel bilgileri yalnızca çalışan sayfanın belleğinde
+  // tutulur. Eski önbellekteki kopyaları da ilk açılışta temizle.
+  const vakaKapali = (v) => !!(v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
+  const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '' });
+  const kapaliTemizle = (v) => vakaKapali(v) ? kisiselSil(v) : v;
+  const vakaOnbellekYaz = (liste) => yaz('vakalar', liste.map(kisiselSil));
+  const eskiVakalar = oku('vakalar', []);
+  let sunucu = Array.isArray(eskiVakalar) ? eskiVakalar.map(kisiselSil) : [];
+  vakaOnbellekYaz(sunucu);
   let kuyruk = oku('kuyruk', []);       // henüz gönderilemeyen işlemler
   let bagli = false, santralSn = null, sonAlis = oku('sonAlis', null), token = oku('fcm', null);
   let gonderiliyor = false, basladi = false, sonCizim = '';
@@ -33,7 +41,7 @@
   function vakalar() {
     const liste = sunucu.map((v) => ({ ...v, dispatches: [...(v.dispatches || [])] }));
     kuyruk.forEach((is) => uygula(liste, is));
-    return liste;
+    return liste.map(kapaliTemizle);
   }
 
   function islem(fn, a) {
@@ -53,7 +61,7 @@
       if (error && (!status || status === 401 || status === 429 || status >= 500)) break;
       if (error) tost('Bir işlem sunucu tarafından reddedildi: ' + error.message);
       // Başarılı işlem, sunucudan yeniden okunana kadar da ekranda kalsın
-      if (!error) { sunucu = vakalar(); yaz('vakalar', sunucu); }
+      if (!error) { sunucu = vakalar(); vakaOnbellekYaz(sunucu); }
       kuyruk.shift();
       yaz('kuyruk', kuyruk);
     }
@@ -68,9 +76,9 @@
     if (!error) {
       const r = await sb.from('olay_raporlari').select('vaka_no').limit(300);
       if (!r.error) { raporlar = new Set(r.data.map((x) => String(x.vaka_no))); yaz('raporlar', [...raporlar]); }
-      sunucu = data;
+      sunucu = data.map(kapaliTemizle);
       sonAlis = saat();
-      yaz('vakalar', data); yaz('sonAlis', sonAlis);
+      vakaOnbellekYaz(sunucu); yaz('sonAlis', sonAlis);
       const g = await sb.rpc('santral_gecikme');
       santralSn = g.error ? null : g.data;
     }
@@ -148,6 +156,7 @@
 
   function kart(v) {
     const id = esc(v.id);
+    const kapali = vakaKapali(v);
     const tel = String(v.telefon || '').replace(/[^\d+]/g, '');
     const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
     const adim = ([k, ad]) => {
@@ -160,19 +169,21 @@
     const araclar = v.dispatches.length
       ? `<div class="cip">${v.dispatches.map((d) => `<span>${ik('arac')}${esc(d.plate)}</span>`).join('')}</div>`
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
-    return `<article class="kart ${v.donus ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
+    return `<article class="kart ${kapali ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="kapak">
-        <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${v.donus ? 'TAMAMLANDI' : 'AÇIK VAKA'}</span></div>
+        <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${kapali ? 'VAKA KAPATILDI ✓' : 'AÇIK VAKA'}</span></div>
         <h3>${esc(v.tanim)}</h3>
         <div class="kapak-alt"><span>Vaka No <b>#${id}</b></span><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
       <div class="govde">
         ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
-        ${bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : ''))}
-        ${bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
-          haritaButonlari(v))}
+        ${kapali
+          ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">KVKK kapsamında vaka sonuçlandığında bu bilgiler kaldırılır.</p></div></div>'
+          : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
+            bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
+              haritaButonlari(v) + (!bagli && !v.adres && !v.adres_not ? '<p class="not">Kişisel adres bilgileri önbellekte saklanmaz. Bilgileri NG112 üzerinden kontrol edin.</p>' : ''))}
         ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
-        ${bolum('arac', 'OPERASYON', araclar + (v.dispatches.length && !v.donus ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
+        ${bolum('arac', 'OPERASYON', araclar + (v.dispatches.length && !kapali ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
       </div>
       <button class="icap-btn ${v.icap_cagri ? 'yapildi' : ''}" data-icap="${id}">${ik('tel')}<span>${v.icap_cagri ? 'İcap Görevlisi Çağrısı yapıldı ✓ · ' + esc(kisa(v.icap_cagri)) : 'İcap Görevli Çağrısı'}</span></button>
