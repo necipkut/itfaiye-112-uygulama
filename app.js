@@ -10,6 +10,37 @@
   const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const saat = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
+  // Ölçek yalnızca vaka kartlarına uygulanır; navigasyon ve üst/alt menüler değişmez.
+  const kompaktStil = document.createElement('style');
+  kompaktStil.textContent = `
+    #acik .kart{width:calc(100% - 6px);max-width:680px;margin:0 auto 12px;box-sizing:border-box}
+    #acik .kapak{padding:12px 13px}
+    #acik .kapak h3{font-size:19px;line-height:1.25;margin:8px 0 6px}
+    #acik .kapak-alt{font-size:12px}
+    #acik .govde{padding:9px 9px 4px;gap:9px}
+    #acik .blk h4{padding:7px 10px;font-size:12px}
+    #acik .blk .ic{padding:5px 10px 9px}
+    #acik .sat{grid-template-columns:minmax(80px,39%) minmax(0,1fr);gap:6px;padding:6px 0;font-size:14px}
+    #acik .sat span{font-size:13px}
+    #acik .adres{font-size:15px;line-height:1.35;padding:5px 0}
+    #acik .btn.ikili{min-height:44px;padding:9px;font-size:14px}
+    #acik .ad{gap:9px;min-height:49px;padding:4px 0}
+    #acik .ad span{font-size:14px}
+    #acik .ad button{min-height:44px}
+    #acik .icap-btn,#acik .rapor-btn{min-height:48px;font-size:14px}
+    #vakaSistemLog{margin-top:18px;padding:14px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px}
+    #vakaSistemLog h3{margin:0 0 10px;font-size:17px}
+    #vakaSistemLog .logArac{display:flex;gap:7px;align-items:stretch;margin-bottom:10px}
+    #vakaSistemLog input{flex:1;min-width:0;border:1px solid var(--cizgi);border-radius:9px;padding:10px;color:var(--yazi);background:var(--kart);font:inherit}
+    #vakaSistemLog .logArac .btn{width:auto;margin:0;min-height:44px}
+    #vakaSistemLog .logKayit{padding:11px 0;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+    #vakaSistemLog .logKayit:last-child{border-bottom:0}
+    #vakaSistemLog .logUst{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--soluk)}
+    #vakaSistemLog .logAd{font-weight:700;font-size:15px;margin-top:4px}
+    #vakaSistemLog .logHareket{font-size:14px;margin:3px 0}
+  `;
+  document.head.appendChild(kompaktStil);
+
   // KVKK: açık vakaların kişisel bilgileri yalnızca çalışan sayfanın belleğinde
   // tutulur. Eski önbellekteki kopyaları da ilk açılışta temizle.
   const vakaKapali = (v) => !!(v.gorev_atanmadi_at || v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
@@ -46,10 +77,33 @@
   }
 
   function islem(fn, a) {
-    kuyruk.push({ fn, a });
+    kuyruk.push({ fn, a, kimlik: icapKimlik() });
     yaz('kuyruk', kuyruk);
     ciz();
     gonder();
+  }
+
+  // Yerel JWT okuma sadece kuyruk sahibini karşılaştırır. Gerçek kimlik
+  // doğrulaması oturum-ac içinde İcap sunucusunca yapılır.
+  function icapKimlik() {
+    try {
+      const t = oku('icapOturumDepo', null)?.access_token;
+      const p = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      return JSON.parse(atob(p.padEnd(Math.ceil(p.length/4)*4,'='))).sub || '';
+    } catch (_) { return ''; }
+  }
+  async function vakaIslem(fn, a, kimlik = icapKimlik()) {
+    const t = oku('icapOturumDepo',null)?.access_token;
+    // Eski kuyruk/ortak hesap: mevcut RPC işi sürdürür; logda doğrulanmamış görünür.
+    if (!t || !kimlik || kimlik !== icapKimlik()) return sb.rpc(fn,a);
+    const r = await sb.functions.invoke('oturum-ac',{body:{token:t,islem:'vaka_islem',fn,a}});
+    if (!r.error && r.data?.ok) return {data:fn==='vaka_gorev_atanmadi'?r.data.kapandi_at:null,error:null,status:200};
+    const status = r.error?.context?.status;
+    // Süresi dolmuş oturum eski kanal üzerinden kayda devam eder, isim uydurulmaz.
+    if (status === 401) return sb.rpc(fn,a);
+    let mesaj = 'İşlem onayı alınamadı.';
+    try { const e=await r.error.context.json(); mesaj=e.hata || mesaj; } catch (_) {}
+    return {error:{message:mesaj},status};
   }
 
   async function gonder() {
@@ -57,7 +111,7 @@
     gonderiliyor = true;
     while (kuyruk.length) {
       const is = kuyruk[0];
-      const { error, status } = await sb.rpc(is.fn, is.a);
+      const { error, status } = await vakaIslem(is.fn, is.a, is.kimlik || '');
       // Ağ, oturum veya sunucu sorunu: sırayı koru, sonra yine dene
       if (error && (!status || status === 401 || status === 429 || status >= 500)) break;
       if (error) tost('Bir işlem sunucu tarafından reddedildi: ' + error.message);
@@ -176,10 +230,10 @@
         <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${kapali ? 'VAKA KAPATILDI ✓' : 'AÇIK VAKA'}</span></div>
         <h3>${esc(v.tanim)}</h3>
         ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
-        <div class="kapak-alt"><span>Vaka No <b>#${id}</b></span><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
+        <div class="kapak-alt"><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
       <div class="govde">
-        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
+        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Vaka No', '#' + id) + sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
         ${kapali
           ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">KVKK kapsamında vaka sonuçlandığında bu bilgiler kaldırılır.</p></div></div>'
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
@@ -271,7 +325,7 @@
     gorevKapanisBekliyor.add(id);
     dugme.disabled = true;
     try {
-      const { data, error } = await sb.rpc('vaka_gorev_atanmadi', { p_id: id });
+      const { data, error } = await vakaIslem('vaka_gorev_atanmadi', { p_id: id });
       if (error || !data) { tost('Vaka kapatılamadı: ' + (error?.message || 'Sunucu onayı alınamadı.')); await yenile(); return; }
       sunucu = sunucu.map(x => String(x.id) === id ? kisiselSil({ ...x, gorev_atanmadi_at: data, kvkk_kapandi_at: data }) : x);
       vakaOnbellekYaz(sunucu);
@@ -356,12 +410,43 @@
   $('raporKapat').onclick = () => { $('raporPerde').hidden = true; $('raporCerceve').src = 'about:blank'; yenile(); };
 
   /* ---------- Menü, giriş, bildirim ---------- */
+  const logPanel = document.createElement('section');
+  logPanel.id = 'vakaSistemLog';
+  logPanel.innerHTML = '<h3>Sistem Log</h3><div class="logArac"><input id="logVakaNo" type="text" inputmode="numeric" placeholder="Vaka no (isteğe bağlı)" aria-label="Vaka no"><button id="logYenile" type="button" class="btn">Yenile</button></div><div id="logListe" role="status" class="not">Loglar burada gösterilir.</div>';
+  $('s-ayarlar').appendChild(logPanel);
+  let logIstek = 0;
+  async function logYukle() {
+    const no = String($('logVakaNo').value || '').trim().replace(/^#/, '');
+    const istek = ++logIstek;
+    const t = oku('icapOturumDepo',null)?.access_token;
+    const uid = icapKimlik();
+    $('logListe').textContent = 'Yükleniyor…';
+    if (!t) { $('logListe').textContent = 'Sistem Log için kişisel hesabınızla giriş yapın.'; return; }
+    try {
+      const {data,error} = await sb.functions.invoke('oturum-ac',{body:{token:t,islem:'vaka_log',vaka_no:no}});
+      if (istek !== logIstek || uid !== icapKimlik()) return;
+      if (error || !Array.isArray(data?.kayitlar)) {
+        let m = 'Sistem Log okunamadı. İcap oturumunu kontrol edip tekrar deneyin.';
+        try { const e=await error.context.json(); if(e.hata) m=e.hata; } catch (_) {}
+        if(istek===logIstek) $('logListe').textContent=m;
+        return;
+      }
+      $('logListe').innerHTML = data.kayitlar.length ? data.kayitlar.map(x => {
+        const tarih = new Date(x.created_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        return `<div class="logKayit"><div class="logUst"><b>Vaka #${esc(x.vaka_no)}</b><span>${esc(tarih)}</span></div><div class="logAd">${esc(x.personel_adi)}</div><div class="logHareket">${esc(x.hareket)}</div>${x.detay ? `<div class="not">${esc(x.detay)}</div>` : ''}</div>`;
+      }).join('') : 'Henüz log kaydı yok.';
+    } catch (_) { if(istek===logIstek) $('logListe').textContent='Sistem Log bağlantısı kurulamadı.'; }
+  }
+  $('logYenile').onclick=logYukle;
+  $('logVakaNo').addEventListener('keydown',e=>{if(e.key==='Enter') logYukle();});
   document.querySelector('nav').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     document.querySelectorAll('nav button').forEach((x) => x.removeAttribute('aria-current'));
     b.setAttribute('aria-current', 'page');
     document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 's-' + b.dataset.s; });
+    if (b.dataset.s === 'ayarlar') logYukle();
+    else { logIstek++; $('logListe').textContent=''; }
   });
 
   let cihazKayitHazir = false, cihazBaglamaIstek = null, cihazSonBag = null;
@@ -466,7 +551,7 @@
     if (e.origin !== ICAP_ORIGIN) return;
     const d = e.data || {};
     if (d.tip === 'icap-oturum-tamam') { tani('icap onayladı ✓'); icapOturum = null; clearInterval(icapTekrar); }
-    if (d.tip === 'icap-token' && e.source === $('icapCerceve').contentWindow && d.access_token && d.refresh_token && !cikisAliyor) { yaz('icapOturumDepo', { access_token: d.access_token, refresh_token: d.refresh_token, eposta: d.eposta }); tani('icap oturumu saklandı'); cihazEsle(); }
+    if (d.tip === 'icap-token' && e.source === $('icapCerceve').contentWindow && d.access_token && d.refresh_token && !cikisAliyor) { const onceki = icapKimlik(); yaz('icapOturumDepo', { access_token: d.access_token, refresh_token: d.refresh_token, eposta: d.eposta }); tani('icap oturumu saklandı'); cihazEsle(); if(onceki !== icapKimlik()) { logIstek++; $('logListe').textContent=''; if(!$('s-ayarlar').hidden) logYukle(); } }
     if (d.tip === 'vaka-oturum-tamam') clearInterval(raporTekrar);
     if (d.tip === 'icap-cikis' && !cikisAliyor && basladi) tamCikis(false);   // icap sayfasından çıkış yapılırsa her yerden çıkılır
   });
@@ -474,6 +559,7 @@
   let cikisAliyor = false;
   async function tamCikis(icapaBildir = true) {
     cikisAliyor = true;
+    logIstek++; $('logListe').textContent='';
     if (icapaBildir) { try { $('icapCerceve').contentWindow.postMessage({ tip: 'cikis' }, ICAP_ORIGIN); } catch (e) {} }
     if (cihazBaglamaIstek) { try { await cihazBaglamaIstek; } catch (_) {} }
     if (token) { try { await sb.rpc('cihaz_sil', { p_token: token }); } catch (e) {} }
