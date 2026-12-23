@@ -12,7 +12,8 @@
 
   // KVKK: açık vakaların kişisel bilgileri yalnızca çalışan sayfanın belleğinde
   // tutulur. Eski önbellekteki kopyaları da ilk açılışta temizle.
-  const vakaKapali = (v) => !!(v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
+  const vakaKapali = (v) => !!(v.gorev_atanmadi_at || v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
+  const gorevAtanmadiUygun = (v) => !vakaKapali(v) && !(v.dispatches || []).length && !String(v.varis ?? '').trim() && !String(v.ayrilis ?? '').trim();
   const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '' });
   const kapaliTemizle = (v) => vakaKapali(v) ? kisiselSil(v) : v;
   const vakaOnbellekYaz = (liste) => yaz('vakalar', liste.map(kisiselSil));
@@ -157,6 +158,7 @@
   function kart(v) {
     const id = esc(v.id);
     const kapali = vakaKapali(v);
+    const gorevAtanmadi = !!v.gorev_atanmadi_at;
     const tel = String(v.telefon || '').replace(/[^\d+]/g, '');
     const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
     const adim = ([k, ad]) => {
@@ -173,6 +175,7 @@
       <div class="kapak">
         <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${kapali ? 'VAKA KAPATILDI ✓' : 'AÇIK VAKA'}</span></div>
         <h3>${esc(v.tanim)}</h3>
+        ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
         <div class="kapak-alt"><span>Vaka No <b>#${id}</b></span><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
       <div class="govde">
@@ -183,10 +186,11 @@
             bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
               haritaButonlari(v) + (!bagli && !v.adres && !v.adres_not ? '<p class="not">Kişisel adres bilgileri önbellekte saklanmaz. Bilgileri NG112 üzerinden kontrol edin.</p>' : ''))}
         ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
-        ${bolum('arac', 'OPERASYON', araclar + (v.dispatches.length && !kapali ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
-        ${bolum('saat', 'ZAMAN ÇİZELGESİ', `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
+        ${bolum('arac', 'OPERASYON', gorevAtanmadi ? '<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>' : araclar + (v.dispatches.length && !kapali ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
+        ${bolum('saat', 'ZAMAN ÇİZELGESİ', gorevAtanmadi ? '<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>' : `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
+        ${gorevAtanmadiUygun(v) ? `<button type="button" class="btn ikili" style="background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;width:100%;min-height:50px;margin-top:12px" data-is="gorev-atanmadi">${ik('tik')}Görev Atanmadı – Vakayı Kapat</button>` : ''}
       </div>
-      <button class="icap-btn ${v.icap_cagri ? 'yapildi' : ''}" data-icap="${id}">${ik('tel')}<span>${v.icap_cagri ? 'İcap Görevlisi Çağrısı yapıldı ✓ · ' + esc(kisa(v.icap_cagri)) : 'İcap Görevli Çağrısı'}</span></button>
+      ${gorevAtanmadi ? '' : `<button class="icap-btn ${v.icap_cagri ? 'yapildi' : ''}" data-icap="${id}">${ik('tel')}<span>${v.icap_cagri ? 'İcap Görevlisi Çağrısı yapıldı ✓ · ' + esc(kisa(v.icap_cagri)) : 'İcap Görevli Çağrısı'}</span></button>`}
       <button class="rapor-btn" data-is="rapor">${ik('rapor')}${raporlu ? 'Olay yeri raporu ✓ · düzenle' : 'Olay yeri raporu'}</button>
     </article>`;
   }
@@ -256,6 +260,27 @@
   let secili = null, bekleyen = null;
   const vakaBul = (id) => vakalar().find((x) => String(x.id) === id);
 
+  const gorevKapanisBekliyor = new Set();
+  async function gorevAtanmadiKapat(id, dugme) {
+    if (gorevKapanisBekliyor.has(id)) return;
+    const v = vakaBul(id);
+    if (!v || !gorevAtanmadiUygun(v)) { tost('Vaka artık görevsiz kapanışa uygun değil.'); return; }
+    if (!navigator.onLine || !bagli) { tost('Bu kapanış için sunucu bağlantısı gerekli.'); return; }
+    if (kuyruk.some(x => String(x.a?.p_id) === id)) { tost('Bu vaka için bekleyen işlemleri önce tamamlayın.'); return; }
+    if (!confirm('NG112 tarafından bize görev atanmadığından emin misiniz? Vaka kapatılacak, telefon ve adres bilgileri silinecek.')) return;
+    gorevKapanisBekliyor.add(id);
+    dugme.disabled = true;
+    try {
+      const { data, error } = await sb.rpc('vaka_gorev_atanmadi', { p_id: id });
+      if (error || !data) { tost('Vaka kapatılamadı: ' + (error?.message || 'Sunucu onayı alınamadı.')); await yenile(); return; }
+      sunucu = sunucu.map(x => String(x.id) === id ? kisiselSil({ ...x, gorev_atanmadi_at: data, kvkk_kapandi_at: data }) : x);
+      vakaOnbellekYaz(sunucu);
+      ciz(); tost('Görev atanmadı – vaka kapatıldı.');
+      await yenile();
+    } catch (_) { tost('Sunucu yanıtı alınamadı; vaka durumunu yenileyin.'); }
+    finally { gorevKapanisBekliyor.delete(id); dugme.disabled = false; }
+  }
+
   document.querySelector('main').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-is]');
     if (!b) return;
@@ -263,6 +288,9 @@
     secili = kartEl.dataset.id;
     const v = vakaBul(secili);
     const is = b.dataset.is;
+    if (!v) return;
+    if (is === 'gorev-atanmadi') { gorevAtanmadiKapat(secili, b); return; }
+    if (v.gorev_atanmadi_at && is !== 'rapor') return;
     if (is === 'arac' || (is === 'cikis' && !v.dispatches.length)) {
       const dolu = mesgul(vakalar());
       $('aracListe').innerHTML = ARACLAR.map((p) => `<label><input type="checkbox" value="${p}" ${dolu.has(p) ? 'disabled' : ''}>${p}</label>`).join('');
