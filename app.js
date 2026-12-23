@@ -105,10 +105,50 @@
   const bolum = (ikon, ad, icerik) => `<section class="blk"><h4>${ik(ikon)}${ad}</h4><div class="ic">${icerik}</div></section>`;
   const sat = (e, d) => `<div class="sat"><span>${e}</span><b>${d}</b></div>`;
 
+  // NG112'nin iki adres alanını da koru; gerekirse ayrı ayrı arat.
+  function haritaAramalari(v) {
+    const temizle = (x) => {
+      const t = String(x ?? '').replace(/\s+/g, ' ').trim();
+      return /^(?:belirtilmemiş|belirtilmemis|yok|[-–—]+)$/iu.test(t) ? '' : t;
+    };
+    const genislet = (x) => x
+      .replace(/(^|[\s,])mah\.(?=[\s,]|$)/giu, '$1Mahallesi')
+      .replace(/(^|[\s,])(?:sk|sok)\.(?=[\s,]|$)/giu, '$1Sokak')
+      .replace(/(^|[\s,])(?:cd|cad)\.(?=[\s,]|$)/giu, '$1Caddesi')
+      .replace(/(^|[\s,])blv\.(?=[\s,]|$)/giu, '$1Bulvarı');
+    const hamNot = temizle(v.adres_not);
+    const ilceBelirsiz = /^İlçe okunamadı, adresi kontrol edin\./iu.test(hamNot);
+    const adres = genislet(temizle(v.adres));
+    // Betiğin uyarısını arama metninden çıkar, gerçek açıklamayı koru.
+    const not = genislet(temizle(hamNot.replace(/^İlçe okunamadı, adresi kontrol edin\.\s*/iu, '')));
+    const sorgu = (parcalar) => {
+      const metin = parcalar.filter(Boolean).join(', ').replace(/[,\s]+$/, '').trim();
+      if (!metin) return '';
+      const bolge = [];
+      if (!ilceBelirsiz && !/seydişehir|seydisehir/iu.test(metin)) bolge.push('Seydişehir');
+      if (!/\bkonya\b/iu.test(metin)) bolge.push('Konya');
+      if (!/türkiye|turkiye|turkey/iu.test(metin)) bolge.push('Türkiye');
+      return [metin, ...bolge].join(', ');
+    };
+    const url = (q) => q ? 'https://yandex.com/maps/?text=' + encodeURIComponent(q) : '';
+    return { birlikte: url(sorgu([adres, not])), adres: url(sorgu([adres])), not: url(sorgu([not])) };
+  }
+
+  function haritaButonlari(v) {
+    const h = haritaAramalari(v);
+    const link = (href, ad) => `<a class="btn ikili b-yol" target="_blank" rel="noopener" href="${esc(href)}">${ik('yol')}${ad}</a>`;
+    if (!h.birlikte) return '<p class="not">Aranabilecek adres bilgisi bulunamadı.</p>';
+    return '<div class="satir">' + link(h.birlikte, 'Yandex – Yol tarifi') + '</div>' +
+      (h.adres && h.not && h.adres !== h.not
+        ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
+          `<a class="btn" style="width:auto;font-size:13px;min-height:44px;margin:0" target="_blank" rel="noopener" href="${esc(h.adres)}">Sadece adres</a>` +
+          `<a class="btn" style="width:auto;font-size:13px;min-height:44px;margin:0" target="_blank" rel="noopener" href="${esc(h.not)}">Adres açıklaması</a></div>`
+        : '');
+  }
+
   function kart(v) {
     const id = esc(v.id);
     const tel = String(v.telefon || '').replace(/[^\d+]/g, '');
-    const harita = 'https://yandex.com/maps/?text=' + encodeURIComponent(`${v.adres || ''} ${v.adres_not || ''}`);
     const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
     const adim = ([k, ad]) => {
       const t = asamaSaat(v, k);
@@ -130,7 +170,7 @@
         ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + sat('Açıklama', esc(v.aciklama)))}
         ${bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : ''))}
         ${bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
-          `<div class="satir"><a class="btn ikili b-yol" target="_blank" rel="noopener" href="${esc(harita)}">${ik('yol')}Yol tarifi</a></div>`)}
+          haritaButonlari(v))}
         ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
         ${bolum('arac', 'OPERASYON', araclar + (v.dispatches.length && !v.donus ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
