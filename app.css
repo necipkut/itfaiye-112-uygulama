@@ -138,3 +138,114 @@ dialog{max-height:92vh;overflow:auto}
 #uygulama > nav button:focus-visible{outline:2px solid var(--yazi);outline-offset:2px}
 main{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
 #tost{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+/* İVTS 5.3 — Yalnızca vaka kartının kompakt görünümü */
+#acik article.kart {
+  margin-bottom: 9px;
+}
+#acik article.kart .kapak {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 5px;
+  padding: 10px 12px;
+}
+#acik article.kart .kapak-ust {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+#acik article.kart .kapak h3 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.22;
+}
+#acik article.kart .durum-rozet {
+  font-size: 10.5px;
+  letter-spacing: .035em;
+  padding: 3px 7px;
+  text-align: center;
+}
+#acik article.kart .kapak > div:not(.kapak-ust) {
+  grid-column: 1 / -1;
+}
+#acik article.kart .kapak-alt {
+  margin: 0;
+  gap: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  opacity: 1;
+}
+#acik article.kart .kapak-alt b {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#acik article.kart .govde {
+  padding: 6px 6px 4px;
+  gap: 5px;
+}
+#acik article.kart .blk {
+  border-radius: 10px;
+}
+#acik article.kart .blk h4 {
+  padding: 5px 9px;
+  gap: 7px;
+  line-height: 1.3;
+}
+#acik article.kart .blk .ic {
+  padding: 3px 9px 6px;
+}
+#acik article.kart .sat {
+  grid-template-columns: minmax(0, 39%) minmax(0, 1fr);
+  gap: 7px;
+  padding: 4px 0;
+  line-height: 1.3;
+}
+#acik article.kart .sat span {
+  overflow-wrap: anywhere;
+}
+#acik article.kart .adres {
+  padding: 4px 0;
+  margin-bottom: 0;
+  line-height: 1.35;
+}
+#acik article.kart .blk .not {
+  margin: 4px 0;
+  line-height: 1.35;
+}
+#acik article.kart .blk .btn {
+  margin-top: 5px;
+}
+#acik article.kart .btn.ikili {
+  min-height: 44px;
+  padding: 8px;
+}
+#acik article.kart .cip {
+  gap: 5px;
+}
+#acik article.kart .cip span {
+  padding: 5px 9px;
+}
+#acik article.kart .adimlar .ad {
+  min-height: 48px;
+  padding: 2px 0;
+  gap: 7px;
+}
+#acik article.kart .adimlar .ad button {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+#acik article.kart .icap-btn,
+#acik article.kart .rapor-btn {
+  min-height: 44px;
+}
+@media (max-width: 340px) {
+  #acik article.kart .kapak-alt b { font-size: 15px; }
+  #acik article.kart .durum-rozet { font-size: 10px; }
+  #acik article.kart .adimlar .ad span { font-size: 13px; }
+  #acik article.kart .adimlar .ad button { font-size: 12px; }
+}
