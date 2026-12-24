@@ -69,9 +69,25 @@
   const kompaktStil = document.createElement('style');
   kompaktStil.textContent = `
     #acik .kart{width:calc(100% - 6px);max-width:680px;margin:0 auto 12px;box-sizing:border-box}
-    #acik .kapak{padding:12px 13px}
-    #acik .kapak h3{font-size:19px;line-height:1.25;margin:8px 0 6px}
-    #acik .kapak-alt{font-size:12px}
+    /* İVTS 5.5 — düz renkli vaka başlığı */
+    #acik .v55{background:#a51921;color:white;padding:13px;overflow-wrap:anywhere;line-height:1.25}
+    #acik .bitti .v55{background:#075638}
+    .v55-top,.v55-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .v55-title{flex:1 1 155px;min-width:0}
+    #acik .v55 h3{margin:3px 0 0;font-size:21px;line-height:1.18;color:white;font-weight:800}
+    .v55 small{display:block;font-size:12px;color:#fff;letter-spacing:.02em}
+    .v55-sub,.v55-state{display:inline-block;padding:4px 9px;background:#ffffff29;color:#fff;border-radius:16px;font-weight:700}
+    .v55-sub{font-size:17px;margin-top:5px;max-width:100%;box-sizing:border-box}
+    .v55-state{font-size:14px;margin-left:auto;max-width:100%;box-sizing:border-box}
+    .v55-state:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd3ca;margin-right:7px}
+    .bitti .v55-state:before{background:#53efbb}
+    .v55-meta{margin-top:10px;background:#ffffff1c;border:1px solid #ffffff47;border-radius:10px;padding:7px 9px;font-variant-numeric:tabular-nums}
+    .v55-meta span{flex:1 1 91px;min-width:0}
+    .v55-meta span+span{flex:2 1 160px;border-left:1px solid #ffffff4a;padding-left:9px}
+    .v55-meta b{display:block;font-size:14px;margin-top:2px;color:white}
+    .v55-meta span:first-child b{font-size:15px}
+    .v55-meta ~ div{margin-top:7px}
+    @media(max-width:359px){.v55-meta span+span{flex-basis:100%;border:0;padding:0}}
     #acik .govde{padding:9px 9px 4px;gap:9px}
     #acik .blk h4{padding:7px 10px;font-size:12px}
     #acik .blk .ic{padding:5px 10px 9px}
@@ -291,6 +307,24 @@
         : '');
   }
 
+  function vakaBaslik55(v, id, durum) {
+    const metin = String(v.tanim || '').trim().replace(/[-–—]+$/, '').trim();
+    const parca = metin.match(/^(.+?)\s*[-–—]\s*(.+)$/);
+    const bicim = (x) => {
+      const ad = x.trim().replace(/\s*\/\s*/g, ' / ');
+      if (ad !== ad.toLocaleUpperCase('tr-TR')) return ad;
+      return ad.split(' ').map(k => /^(AFAD|UMKE|KBRN|LPG|CNG|NG112|CO|CO2|H2S|TIR|İHA|DSİ|AKUT|OGM|GES|OSB)$/.test(k)
+        ? k : k.slice(0,1) + k.slice(1).toLocaleLowerCase('tr-TR')).join(' ');
+    };
+    const zaman = String(v.cagri_zamani || '').trim().replace(/(\d)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/, '$1 · $2');
+    return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
+      <h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
+      ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div>
+      <span class="v55-state">${durum}</span></div>
+      <div class="v55-meta"><span><small>VAKA NO</small><b>#${id}</b></span>
+      <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
+  }
+
   function kart(v) {
     const id = esc(v.id);
     const kapali = vakaKapali(v);
@@ -310,17 +344,15 @@
       ? `<div class="cip">${v.dispatches.map((d) => `<span>${ik('arac')}${esc(d.plate)}</span>`).join('')}</div>`
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
     return `<article class="kart ${tamamlandi ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
-      <div class="kapak">
-        <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${silindi ? 'VAKA KAPATILDI ✓' : kapali ? 'VERİ KİLİTLENDİ' : tamamlandi ? 'GÖREV TAMAMLANDI ✓' : 'AÇIK VAKA'}</span></div>
-        <h3>${esc(v.tanim)}</h3>
+      <div class="v55">
+        ${vakaBaslik55(v, id, silindi ? 'Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev tamamlandı' : 'Açık Vaka')}
         ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel veriler nöbet sonunda saat 09.00’da temizlenir.':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
         ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
-        <div class="kapak-alt"><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
       <div class="govde">
-        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Vaka No', '#' + id) + sat('Olay Türü', esc(v.tur)) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
+        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
         ${kapali
-          ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri kapatılmıştır.</p></div></div>'
+          ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri kapatılmıştır.</p></div></div>'
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
             bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
               haritaButonlari(v) + (!bagli && !v.adres && !v.adres_not ? '<p class="not">Kişisel adres bilgileri önbellekte saklanmaz. Bilgileri NG112 üzerinden kontrol edin.</p>' : ''))}
@@ -986,8 +1018,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 5.4</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 5.4</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 5.5</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 5.5</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
