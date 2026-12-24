@@ -98,9 +98,19 @@
 
   // KVKK: açık vakaların kişisel bilgileri yalnızca çalışan sayfanın belleğinde
   // tutulur. Eski önbellekteki kopyaları da ilk açılışta temizle.
-  const vakaKapali = (v) => !!(v.gorev_atanmadi_at || v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
-  const gorevAtanmadiUygun = (v) => !vakaKapali(v) && !(v.dispatches || []).length && !String(v.varis ?? '').trim() && !String(v.ayrilis ?? '').trim();
-  const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '', aciklama: '' });
+  // Versiyon 5.4: operasyonun bitişi ile kişisel veri kapanışı ayrı durumlar.
+  const operasyonBitti = (v) => !!(v.gorev_atanmadi_at || v.kvkk_kapandi_at || String(v.donus ?? '').trim() || String(v.yol_donus ?? '').trim());
+  const veriVadesiDoldu = (v, simdi = Date.now()) => !!v.ivts_veri_sil_at && Number.isFinite(Date.parse(v.ivts_veri_sil_at)) && Date.parse(v.ivts_veri_sil_at) <= simdi;
+  const vakaKapali = (v) => !!(v.gorev_atanmadi_at || v.kvkk_kapandi_at || (operasyonBitti(v) && veriVadesiDoldu(v)));
+  // Onaylanan dönüşten sonra sunucu kaydı okunana kadar geçici zaman.
+  // Asıl silme tarihi Supabase tarafında Europe/Istanbul ile hesaplanır.
+  function yerelVardiyaSonu(simdi=Date.now()) {
+    const tr = new Date(simdi + 3*3600000); // Türkiye UTC+03:00
+    const gun = Date.UTC(tr.getUTCFullYear(),tr.getUTCMonth(),tr.getUTCDate(),6);
+    return new Date(gun > simdi ? gun : gun+86400000).toISOString();
+  }
+  const gorevAtanmadiUygun = (v) => !operasyonBitti(v) && !(v.dispatches || []).length && !String(v.varis ?? '').trim() && !String(v.ayrilis ?? '').trim();
+  const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '', aciklama: '', haber_veris: '' });
   const kapaliTemizle = (v) => vakaKapali(v) ? kisiselSil(v) : v;
   const vakaOnbellekYaz = (liste) => yaz('vakalar', liste.map(kisiselSil));
   const eskiVakalar = oku('vakalar', []);
@@ -175,7 +185,14 @@
       if (error && (!status || status === 401 || status === 429 || status >= 500)) break;
       if (error) tost('Bir işlem sunucu tarafından reddedildi: ' + error.message);
       // Başarılı işlem, sunucudan yeniden okunana kadar da ekranda kalsın
-      if (!error) { sunucu = vakalar(); vakaOnbellekYaz(sunucu); }
+      if (!error) {
+        sunucu = vakalar();
+        if (is.fn==='vaka_asama' && ['donus','yol_donus'].includes(is.a.p_alan)) {
+          const v=sunucu.find(x=>String(x.id)===String(is.a.p_id));
+          if(v && !v.ivts_veri_sil_at && !v.kvkk_kapandi_at) v.ivts_veri_sil_at=yerelVardiyaSonu();
+        }
+        vakaOnbellekYaz(sunucu);
+      }
       kuyruk.splice(sira,1);
       yaz('kuyruk', kuyruk);
     }
@@ -186,7 +203,12 @@
   async function yenile() {
     if(!yetkili || cikisAliyor) return;
     await gonder();
-    const { data, error } = await sb.from('vakalar').select('*').order('created_at', { ascending: false }).limit(50);
+    // Önce açık/devir bekleyen vakalar, sonra yakın zamanda kapananlar.
+    const sonuc=await sb.from('vakalar').select('*')
+      .order('kvkk_kapandi_at',{ascending:false,nullsFirst:true})
+      .order('created_at',{ascending:false}).limit(100);
+    const error=sonuc.error;
+    const data=error?[]:sonuc.data.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
     bagli = !error;
     if (!error) {
       const r = await sb.from('olay_raporlari').select('vaka_no').limit(300);
@@ -272,6 +294,8 @@
   function kart(v) {
     const id = esc(v.id);
     const kapali = vakaKapali(v);
+    const tamamlandi = operasyonBitti(v);
+    const silindi = !!(v.kvkk_kapandi_at || v.gorev_atanmadi_at);
     const gorevAtanmadi = !!v.gorev_atanmadi_at;
     const tel = String(v.telefon || '').replace(/[^\d+]/g, '');
     const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
@@ -285,22 +309,23 @@
     const araclar = v.dispatches.length
       ? `<div class="cip">${v.dispatches.map((d) => `<span>${ik('arac')}${esc(d.plate)}</span>`).join('')}</div>`
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
-    return `<article class="kart ${kapali ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
+    return `<article class="kart ${tamamlandi ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="kapak">
-        <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${kapali ? 'VAKA KAPATILDI ✓' : 'AÇIK VAKA'}</span></div>
+        <div class="kapak-ust" style="justify-content:flex-end"><span class="durum-rozet">${silindi ? 'VAKA KAPATILDI ✓' : kapali ? 'VERİ KİLİTLENDİ' : tamamlandi ? 'GÖREV TAMAMLANDI ✓' : 'AÇIK VAKA'}</span></div>
         <h3>${esc(v.tanim)}</h3>
+        ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel veriler nöbet sonunda saat 09.00’da temizlenir.':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
         ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
         <div class="kapak-alt"><span>Çağrı <b>${esc(v.cagri_zamani)}</b></span></div>
       </div>
       <div class="govde">
         ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Vaka No', '#' + id) + sat('Olay Türü', esc(v.tur)) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
         ${kapali
-          ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">KVKK kapsamında vaka sonuçlandığında bu bilgiler kaldırılır.</p></div></div>'
+          ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri kapatılmıştır.</p></div></div>'
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
             bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
               haritaButonlari(v) + (!bagli && !v.adres && !v.adres_not ? '<p class="not">Kişisel adres bilgileri önbellekte saklanmaz. Bilgileri NG112 üzerinden kontrol edin.</p>' : ''))}
         ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
-        ${bolum('arac', 'OPERASYON', gorevAtanmadi ? '<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>' : araclar + (v.dispatches.length && !kapali ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
+        ${bolum('arac', 'OPERASYON', gorevAtanmadi ? '<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>' : araclar + (v.dispatches.length && !tamamlandi ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', gorevAtanmadi ? '<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>' : `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
         ${gorevAtanmadiUygun(v) ? `<button type="button" class="btn ikili" style="background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;width:100%;min-height:50px;margin-top:12px" data-is="gorev-atanmadi">${ik('tik')}Görev Atanmadı – Vakayı Kapat</button>` : ''}
       </div>
@@ -323,7 +348,7 @@
     $('hazir').textContent = `${ARACLAR.filter((p) => !b.has(p)).length}/${ARACLAR.length} araç hazır`;
 
     // Değişmediyse kartları yeniden çizme (dokunma sırasında düğme kaymasın)
-    const imza = JSON.stringify(l) + [...raporlar].join();
+    const imza = JSON.stringify(l) + l.map(v=>vakaKapali(v)?'1':'0').join('') + [...raporlar].join();
     if (imza !== sonCizim) {
       sonCizim = imza;
       $('acik').innerHTML = l.map(kart).join('') || '<p class="not">Vaka yok.</p>';
@@ -682,6 +707,16 @@
     if (!icapYuklendi) { icapYuklendi = true; $('icapCerceve').src = ICAP_URL; }   // icap oturumu arka planda hazır olsun
     sb.channel('vakalar-canli').on('postgres_changes', { event: '*', schema: 'public', table: 'vakalar' }, () => yenile()).subscribe();
     setInterval(yenile, 15000);
+    // Ağ yoksa da vardiya bitişi geldiğinde ekrandaki geçici verileri kaldır.
+    const devirEkranTemizle=()=>{
+      if (!yetkili || cikisAliyor) return;
+      if (sunucu.some(v=>vakaKapali(v) && (v.telefon||v.adres||v.adres_not||v.aciklama||v.haber_veris))) {
+        sunucu=sunucu.map(kapaliTemizle); vakaOnbellekYaz(sunucu);
+      }
+      ciz();
+    };
+    setInterval(devirEkranTemizle,5000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)devirEkranTemizle()});
     window.addEventListener('online', yenile);
     window.addEventListener('online', cihazEsle);
     setInterval(cihazEsle, 30000);
@@ -951,8 +986,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Oturum 4</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Oturum 4</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 5.4</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 5.4</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
