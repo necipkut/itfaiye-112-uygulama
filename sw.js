@@ -1,5 +1,5 @@
 // Vaka Takip önbelleği ve iPhone Web Push. Android native FCM ayrı kalır.
-const SURUM = 'ivts-vaka-v19-baslik56';
+const SURUM = 'ivts-vaka-v20-60';
 const DOSYALAR = ['./', 'index.html', 'app.js', 'app.css', 'supabase.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(p => new Request(p,{cache:'reload'})))).then(() => self.skipWaiting()));

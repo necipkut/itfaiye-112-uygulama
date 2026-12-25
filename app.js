@@ -68,6 +68,10 @@
   // Ölçek yalnızca vaka kartlarına uygulanır; navigasyon ve üst/alt menüler değişmez.
   const kompaktStil = document.createElement('style');
   kompaktStil.textContent = `
+    #acik .v60-ortalama{width:calc(100% - 6px);max-width:680px;margin:0 auto 12px;padding:13px 15px;box-sizing:border-box;background:#173a59;color:#fff;border-radius:14px;border:1px solid #315c7d;box-shadow:0 3px 9px #122b4b20}
+    .v60-ortalama h3{margin:0;font-size:15px;font-weight:700;color:#e1f1ff}
+    .v60-ortalama strong{font-size:27px;line-height:1.1;display:block;margin:6px 0;font-variant-numeric:tabular-nums;color:#fff}
+    .v60-ortalama small{display:block;color:#c9dfef;font-size:12px;line-height:1.35}
     #acik .kart{width:calc(100% - 6px);max-width:680px;margin:0 auto 12px;box-sizing:border-box}
     /* İVTS 5.5 — düz renkli vaka başlığı */
     #acik .v55{background:#a51921;color:white;padding:13px;overflow-wrap:anywhere;line-height:1.25}
@@ -353,6 +357,36 @@
       <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
   }
 
+  // Sistem Log ile aynı Türkiye saati, farklı bir zaman alanına geri düşülmez.
+  function vakaAlinma60(z) {
+    if (z === undefined) return 'Log okunamadı';
+    if (!z || !Number.isFinite(Date.parse(z))) return 'Log kaydı yok';
+    return new Date(z).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+  function saatSaniye60(z) {
+    const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(z ?? '').trim());
+    if (!m) return null;
+    const [h,d,s] = [Number(m[1]),Number(m[2]),Number(m[3] || 0)];
+    return h < 24 && d < 60 && s < 60 ? h*3600+d*60+s : null;
+  }
+  function ortalama60(liste) {
+    const sureler = [];
+    for (const v of liste) {
+      if (v.sadece_baslik || v.gorev_atanmadi_at) continue;
+      const a = saatSaniye60(v.dispatches?.[0]?.time), b = saatSaniye60(v.varis);
+      if (a === null || b === null) continue;
+      sureler.push((b-a+86400)%86400);
+    }
+    return {adet:sureler.length, saniye:sureler.length ? Math.round(sureler.reduce((a,b)=>a+b,0)/sureler.length) : null};
+  }
+  function ortalamaPanel60() {
+    // Onaylanmış sunucu verisi; yalnızca görme yetkisi olan vakalardan hesaplanır.
+    if (!sahip56 || Date.now() >= bitis56 || sahip56 !== icapKimlik() || !sunucu.some(v=>!v.sadece_baslik)) return '';
+    const {adet,saniye} = ortalama60(sunucu);
+    const deger=saniye===null?'—':Math.floor(saniye/60)+' dk '+String(saniye%60).padStart(2,'0')+' sn';
+    return '<section class="v60-ortalama"><h3>Çıkış – Varış Ortalama Süresi</h3><strong>'+deger+'</strong><small>Yetkili listelenen vakalar · İlk çıkan araç · '+adet+' geçerli vaka</small></section>';
+  }
+
   function kart(v) {
     if(v.sadece_baslik)return '<article class="kart"><div class="v55" style="background:#34465a"><h3>'+esc(v.tanim)+'</h3></div></article>';
     const id = esc(v.id);
@@ -385,7 +419,7 @@
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
             bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
               haritaButonlari(v) + (!bagli && !v.adres && !v.adres_not ? '<p class="not">Kişisel adres bilgileri önbellekte saklanmaz. Bilgileri NG112 üzerinden kontrol edin.</p>' : ''))}
-        ${bolum('saat', 'ZAMAN', sat('Çağrı zamanı', esc(v.cagri_zamani)))}
+        ${bolum('saat', 'ZAMAN', sat('Vaka Alınma Zamanı', esc(vakaAlinma60(v.vaka_alinma_zamani))))}
         ${bolum('arac', 'OPERASYON', gorevAtanmadi ? '<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>' : araclar + (v.dispatches.length && !tamamlandi ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', gorevAtanmadi ? '<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>' : `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
         ${gorevAtanmadiUygun(v) ? `<button type="button" class="btn ikili" style="background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;width:100%;min-height:50px;margin-top:12px" data-is="gorev-atanmadi">${ik('tik')}Görev Atanmadı – Vakayı Kapat</button>` : ''}
@@ -410,10 +444,11 @@
     $('hazir').textContent = !sahip56?'Durum bekleniyor':`${ARACLAR.filter((p) => !b.has(p)).length}/${ARACLAR.length} araç hazır`;
 
     // Değişmediyse kartları yeniden çizme (dokunma sırasında düğme kaymasın)
-    const imza = JSON.stringify([filo56,!!sahip56])+JSON.stringify(l) + l.map(v=>vakaKapali(v)?'1':'0').join('') + [...raporlar].join();
+    const panel60 = ortalamaPanel60();
+    const imza = panel60+JSON.stringify([filo56,!!sahip56])+JSON.stringify(l) + l.map(v=>vakaKapali(v)?'1':'0').join('') + [...raporlar].join();
     if (imza !== sonCizim) {
       sonCizim = imza;
-      $('acik').innerHTML = l.map(kart).join('') || '<p class="not">Vaka yok.</p>';
+      $('acik').innerHTML = panel60 + (l.map(kart).join('') || '<p class="not">Vaka yok.</p>');
       $('filo').innerHTML = !sahip56?'Araç durumu doğrulanamadı':ARACLAR.map((p) => `<div class="arac ${b.has(p) ? 'mesgul' : ''}">${p}<span>${b.has(p) ? 'Vakada' : 'Hazır'}</span></div>`).join('');
     }
   }
@@ -700,8 +735,6 @@
   }
   async function webBildirimKur() {
     if(!webApple()) { webNot().textContent='Bildirimler Android uygulamasında ve iPhone ana ekran uygulamasında kullanılabilir.'; return; }
-    const ipucu=webNot().nextElementSibling;
-    if(ipucu?.textContent.includes('Zil sesini')) ipucu.textContent='iPhone: Ayarlar → Bildirimler → Seydişehir İVTS → Sesler. iOS 16.4 veya üzeri ve ana ekran kurulumu gerekir.';
     if(!webStandalone()) { webNot().textContent='Safari → Paylaş → Ana Ekrana Ekle. Bildirimleri ana ekran simgesinden açın.'; return; }
     if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window)){
       webNot().textContent='Web Push desteklenmiyor. iOS 16.4 veya üzeri gerekir.'; return;
@@ -818,11 +851,44 @@
     clearInterval(icapTekrar); let n = 0;
     icapTekrar = setInterval(() => { icapOturumuGonder(); if (!icapOturum || ++n > 12) clearInterval(icapTekrar); }, 800);
   }
+  // İcap raporları bellekten Android'in yerel dosya seçicisine aktarılır.
+  function raporNative60() {
+    const c=window.Capacitor;
+    const android=c?.getPlatform?.()==='android' || c?.platform==='android';
+    const hazir=!!(android && c?.isPluginAvailable?.('IvtsDosya') && (c?.nativePromise || c?.Plugins?.IvtsDosya?.kaydet));
+    return {android:!!android,hazir};
+  }
+  let raporDosyaMesgul60=false;
+  async function raporDosya60(d, kaynak) {
+    const yanit=(sonuc)=>{try{kaynak.postMessage({tip:'icap-rapor-sonuc60',istek:d.istek,...sonuc},ICAP_ORIGIN);}catch(_){}};
+    if (!yetkili || !icapKimlik() || d.kim!==icapKimlik() || $('icapEkran').hidden) return yanit({hata:'Oturum doğrulanamadı.'});
+    if (!raporNative60().hazir) return yanit({hata:'Android dosya kaydetme bileşeni kurulu değil.'});
+    if (raporDosyaMesgul60) return yanit({hata:'Önce açık dosya kaydetme işlemini bitirin.'});
+    if (!(d.veri instanceof ArrayBuffer) || d.veri.byteLength<4 || d.veri.byteLength>20*1024*1024 || !/^[A-Za-z0-9_-]{1,180}\.xlsx$/.test(d.ad)) return yanit({hata:'Geçersiz rapor dosyası.'});
+    const b=new Uint8Array(d.veri);
+    if (b[0]!==80 || b[1]!==75) return yanit({hata:'Excel dosyası geçersiz.'});
+    raporDosyaMesgul60=true;
+    try {
+      let metin='';
+      for(let a=0;a<b.length;a+=32768)metin+=String.fromCharCode(...b.subarray(a,a+32768));
+      const veri=btoa(metin), c=window.Capacitor;
+      const r=await (c.Plugins?.IvtsDosya?.kaydet ? c.Plugins.IvtsDosya.kaydet({ad:d.ad,veri}) : c.nativePromise('IvtsDosya','kaydet',{ad:d.ad,veri}));
+      if (r?.kaydedildi===true) yanit({kaydedildi:true});
+      else if(r?.iptal===true) yanit({iptal:true});
+      else yanit({hata:'Dosya kaydedilmedi.'});
+    } catch(_) {yanit({hata:'Dosya kaydedilemedi. Tekrar deneyin.'});}
+    finally {raporDosyaMesgul60=false;}
+  }
   window.addEventListener('message', (e) => {
     if(e.origin!==ICAP_ORIGIN || cikisAliyor) return;
     const d=e.data||{};
     if(e.source===$('raporCerceve').contentWindow && d.tip==='vaka-oturum-tamam') clearInterval(raporTekrar);
     if(e.source!==$('icapCerceve').contentWindow) return;
+    if(d.tip==='icap-rapor-kontrol60') {
+      if(yetkili && icapKimlik()) e.source.postMessage({tip:'icap-rapor-kabiliyet60',...raporNative60()},ICAP_ORIGIN);
+      return;
+    }
+    if(d.tip==='icap-rapor-kaydet60') {raporDosya60(d,e.source);return;}
     if(d.tip==='icap-durum'){icapSesVar=true;tani(d.m);}
     if(d.tip==='icap-oturum-tamam') {tani('icap onayladı ✓'); clearInterval(icapTekrar);}
     if(d.tip==='icap-manuel-cikis' && basladi) $('cikisYap').click();
@@ -1054,8 +1120,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 5.6</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 5.6</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
