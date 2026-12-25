@@ -444,7 +444,7 @@
     $('hazir').textContent = !sahip56?'Durum bekleniyor':`${ARACLAR.filter((p) => !b.has(p)).length}/${ARACLAR.length} araç hazır`;
 
     // Değişmediyse kartları yeniden çizme (dokunma sırasında düğme kaymasın)
-    const panel60 = ortalamaPanel60();
+    const panel60 = '';
     const imza = panel60+JSON.stringify([filo56,!!sahip56])+JSON.stringify(l) + l.map(v=>vakaKapali(v)?'1':'0').join('') + [...raporlar].join();
     if (imza !== sonCizim) {
       sonCizim = imza;
