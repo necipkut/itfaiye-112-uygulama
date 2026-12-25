@@ -1079,15 +1079,30 @@
 
   // Oturum 3: Kişisel İcap istemcisini kullanır. Bildirim göndermez.
   let izSahip=false,izHata='',izSira=0,izZaman,izKayit=0;
-  const izPanel=document.createElement('section');
-  izPanel.hidden=true;
-  izPanel.style.cssText='margin:14px 0;padding:15px;background:white;color:#202631;border:1px solid #dde2e6;border-radius:16px';
-  izPanel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>Personel Oturum Takibi</strong><button type="button" style="padding:10px;border-radius:10px;background:#812123;color:white;border:0">Yenile</button></div><div aria-live="polite"></div>';
-  logPanel.before(izPanel);
-  const izAlan=izPanel.lastElementChild;
+  // 6.0.5: Yönetici oturum listesini ayrı pencerede açar; Sistem Log yerinde kalır.
+  const izDugme=document.createElement('button');
+  izDugme.id='izAc65'; izDugme.type='button'; izDugme.hidden=true;
+  izDugme.setAttribute('aria-haspopup','dialog');
+  izDugme.setAttribute('aria-controls','izPanel65');
+  izDugme.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin:12px 0;padding:12px 15px;background:#fff;color:#173e5c;border:1px solid #d2dce7;border-left:5px solid #22547b;border-radius:13px;box-shadow:0 3px 10px #102c4a12;text-align:left;font:700 16px system-ui;cursor:pointer';
+  izDugme.innerHTML='<span>Personel Oturum Takibi</span><span aria-hidden="true" style="display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:#eaf1f8;color:#174567;font:700 25px/1 system-ui">›</span>';
+  logPanel.before(izDugme);
+  const izPanel=document.createElement('dialog');
+  izPanel.id='izPanel65';
+  izPanel.setAttribute('aria-labelledby','izBaslik65');
+  izPanel.style.cssText='width:min(94vw,500px);max-width:94vw;max-height:84vh;padding:0;border:0;border-radius:18px;background:white;color:#202631;overflow:hidden;box-shadow:0 16px 50px #0004';
+  izPanel.innerHTML='<div style="display:flex;flex-direction:column;max-height:min(84vh,720px);max-height:min(84dvh,720px)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;background:#173e5c;color:#fff"><h3 id="izBaslik65" style="font-size:16px;line-height:1.3;margin:0;color:white">Personel Oturum Takibi</h3><button id="izYenile65" type="button" style="flex:none;min-height:40px;padding:8px 12px;border-radius:9px;background:#fff;color:#173e5c;border:0;font:700 14px system-ui;cursor:pointer">Yenile</button></div><div id="izAlan65" aria-live="polite" style="min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 15px 12px"></div><div style="padding:10px 15px;background:#fff;border-top:1px solid #dde2e6"><button id="izKapat65" type="button" class="btn" style="margin:0;background:#f0f3f7;color:#173e5c;border-color:#d6dfe8">Kapat</button></div></div>';
+  document.body.appendChild(izPanel);
+  const izAlan=izPanel.querySelector('#izAlan65');
+  izDugme.onclick=()=>{
+    if(!izSahip || !yetkili || cikisAliyor || document.hidden || $('s-ayarlar').hidden) return izKapat();
+    if(!izPanel.open) izPanel.showModal();
+    izOku();
+  };
+  izPanel.querySelector('#izKapat65').onclick=()=>izPanel.close();
   const izSaat=t=>t?new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   function izKapat(){
-    izSira++; izPanel.hidden=true; izAlan.textContent='';
+    izSira++; izDugme.hidden=true; if(izPanel.open) izPanel.close(); izAlan.textContent='';
   }
   function izGoster(liste){
     const renk={'Açık':'#116844','Kapalı':'#a41d29','Belirsiz':'#835200'};
@@ -1105,7 +1120,7 @@
   async function izOku(){
     if(!izSahip || !yetkili || cikisAliyor || document.hidden || $('s-ayarlar').hidden) return izKapat();
     const n=++izSira;
-    izPanel.hidden=false;
+    izDugme.hidden=false;
     if(!izAlan.textContent) izAlan.textContent='Kontrol ediliyor…';
     try{
       const {data,error}=await ic.rpc('ivts_panel_v3');
@@ -1135,9 +1150,9 @@
       if(error) throw error;
       izHata=''; izSahip=data===true;
       if(izSahip) izOku(); else izKapat();
-    }catch(_){if(n===izKayit && izSahip && !izPanel.hidden) izAlan.textContent='Durum kaydı doğrulanamadı.';}
+    }catch(_){if(n===izKayit && izSahip && !izDugme.hidden) izAlan.textContent='Durum kaydı doğrulanamadı.';}
   }
-  izPanel.querySelector('button').onclick=izOku;
+  izPanel.querySelector('#izYenile65').onclick=izOku;
   document.addEventListener('visibilitychange',()=>{if(document.hidden) izKapat();});
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
@@ -1148,8 +1163,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.4</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.4</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.5</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.5</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
