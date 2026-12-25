@@ -1121,7 +1121,15 @@
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
   // 6.0.1: yalnızca cihazın yerel Farklı Kaydet desteğini denemek için.
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small id="ivtsKaydetTestSurum">İVTS · Versiyon 6.0.1</small><div id="ivtsKaydetTest" hidden><button type="button" class="btn" id="ivtsKaydetTestBtn">Farklı Kaydet Testi</button><p class="not" id="ivtsKaydetTestSonuc" role="status"></p></div>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small id="ivtsKaydetTestSurum">İVTS · Versiyon 6.0.2</small><div id="ivtsKaydetTest" hidden><button type="button" class="btn" id="ivtsKaydetTestBtn">Farklı Kaydet Testi</button><p class="not" id="ivtsKaydetTestSonuc" role="status"></p></div>');
+  // APK'ya dokunmadan harici tarayıcıya HTTPS dosya indirme denemesi.
+  const testLink62=document.createElement('a');
+  testLink62.className='btn';
+  testLink62.style.cssText='display:block;text-align:center;margin-top:8px';
+  testLink62.href='https://github.com/necipkut/itfaiye-112-uygulama/raw/refs/heads/main/IVTS_Test.xlsx';
+  testLink62.rel='noopener noreferrer';
+  testLink62.textContent='Tarayıcıdan Excel İndir (Test)';
+  $('ivtsKaydetTest').appendChild(testLink62);
   let kaydetTestTik=0;
   $('ivtsKaydetTestSurum').addEventListener('click',()=>{
     if(++kaydetTestTik>=5)$('ivtsKaydetTest').hidden=false;
@@ -1151,7 +1159,7 @@
       sonuc.textContent=e?.name==='AbortError'?'Kayıt iptal edildi.':('Farklı Kaydet başarısız: '+(e?.name||'Hata')+' — '+(e?.message||''));
     }finally{btn.disabled=false;}
   });
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.1</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.2</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
