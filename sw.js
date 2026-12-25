@@ -1,5 +1,5 @@
 // Vaka Takip önbelleği ve iPhone Web Push. Android native FCM ayrı kalır.
-const SURUM = 'ivts-vaka-v18-cikis';
+const SURUM = 'ivts-vaka-v19-baslik56';
 const DOSYALAR = ['./', 'index.html', 'app.js', 'app.css', 'supabase.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(p => new Request(p,{cache:'reload'})))).then(() => self.skipWaiting()));
@@ -23,8 +23,8 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', e=>{
   let p={};try {p=e.data?.json()||{};} catch(_) {}
   const tip=['vaka','icap','test','cikis','cikis-test'].includes(p.tip)?p.tip:'vaka';
-  const title=tip==='cikis-test'?'DENEME — İstasyondan Çıkış':tip==='cikis'?'🚒 İstasyondan Çıkış':tip==='icap'?'İcap Takip':tip==='test'?'İVTS — Deneme Bildirimi':'🚨 Yeni Vaka';
-  const body=typeof p.body==='string'?p.body.slice(0,400):'Bilgi için Seydişehir İVTS uygulamasını açın.';
+  const title=tip==="vaka"?(p.format===56&&typeof p.title==="string"?p.title:"Yeni Vaka"):tip==='cikis-test'?'DENEME — İstasyondan Çıkış':tip==='cikis'?'🚒 İstasyondan Çıkış':tip==='icap'?'İcap Takip':tip==='test'?'İVTS — Deneme Bildirimi':'🚨 Yeni Vaka';
+  const body=tip==="vaka"?"":typeof p.body==='string'?p.body.slice(0,400):'Bilgi için Seydişehir İVTS uygulamasını açın.';
   e.waitUntil(self.registration.showNotification(title,{
     body,tag:typeof p.tag==='string'?p.tag.slice(0,180):'ivts-'+Date.now(),
     icon:new URL('ivts-ios-icon.png',self.registration.scope).href,

@@ -128,10 +128,10 @@
   const gorevAtanmadiUygun = (v) => !operasyonBitti(v) && !(v.dispatches || []).length && !String(v.varis ?? '').trim() && !String(v.ayrilis ?? '').trim();
   const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '', aciklama: '', haber_veris: '' });
   const kapaliTemizle = (v) => vakaKapali(v) ? kisiselSil(v) : v;
-  const vakaOnbellekYaz = (liste) => yaz('vakalar', liste.map(kisiselSil));
-  const eskiVakalar = oku('vakalar', []);
-  let sunucu = Array.isArray(eskiVakalar) ? eskiVakalar.map(kisiselSil) : [];
-  vakaOnbellekYaz(sunucu);
+  // Ayrıntılar sadece kısa süreli bellekte. Eski kart önbelleğini temizle.
+  const vakaOnbellekYaz=()=>{try{localStorage.removeItem('vakalar');localStorage.removeItem('raporlar');}catch(_){}};
+  let sunucu=[];
+  vakaOnbellekYaz();
   let kuyruk = oku('kuyruk', []);       // henüz gönderilemeyen işlemler
   let bagli = false, santralSn = null, sonAlis = oku('sonAlis', null), token = oku('fcm', null);
   let gonderiliyor = false, basladi = false, sonCizim = '';
@@ -216,26 +216,54 @@
     ciz();
   }
 
-  async function yenile() {
-    if(!yetkili || cikisAliyor) return;
-    await gonder();
-    // Önce açık/devir bekleyen vakalar, sonra yakın zamanda kapananlar.
-    const sonuc=await sb.from('vakalar').select('*')
-      .order('kvkk_kapandi_at',{ascending:false,nullsFirst:true})
-      .order('created_at',{ascending:false}).limit(100);
-    const error=sonuc.error;
-    const data=error?[]:sonuc.data.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
-    bagli = !error;
-    if (!error) {
-      const r = await sb.from('olay_raporlari').select('vaka_no').limit(300);
-      if (!r.error) { raporlar = new Set(r.data.map((x) => String(x.vaka_no))); yaz('raporlar', [...raporlar]); }
-      sunucu = data.map(kapaliTemizle);
-      sonAlis = saat();
-      vakaOnbellekYaz(sunucu); yaz('sonAlis', sonAlis);
-      const g = await sb.rpc('santral_gecikme');
-      santralSn = g.error ? null : g.data;
-    }
-    ciz();
+  let sira56=0,bitis56=0,alarm56=0,sahip56='',filo56=[],uyum56=true;
+  function temiz56(){
+    ++sira56; clearTimeout(alarm56); bitis56=0; sahip56=''; sunucu=[]; sonCizim='';
+    if($('acik'))$('acik').replaceChildren();
+    if($('raporPerde')){ $('raporPerde').hidden=true; $('raporCerceve').src='about:blank'; $('raporDis').removeAttribute('href'); }
+    clearInterval(raporTekrar);
+    for(const d of ['dlgOnay','dlgArac','dlgSaat'])if($(d)?.open)$(d).close('iptal');
+    secili=null;bekleyen=null;
+  }
+  function dusur56(){
+    const basliklar=sunucu.map(v=>({sadece_baslik:true,tanim:v.sadece_baslik?v.tanim:v.baslik56||'Yeni Vaka'}));
+    temiz56(); sunucu=basliklar;bagli=false;
+    if(yetkili&&!cikisAliyor)ciz();
+  }
+  async function yenile(){
+    if(!yetkili||cikisAliyor)return;
+    const kim=icapKimlik();
+    if(sahip56&&kim!==sahip56)temiz56();
+    const no=++sira56;
+    const guncel=()=>no===sira56&&yetkili&&!cikisAliyor&&kim===icapKimlik();
+    try{
+      await gonder();
+      if(!guncel())return;
+      const t=oku('icapOturumDepo',null)?.access_token;
+      if(!kim||!t)throw Error();
+      const bas=Date.now();
+      const {data:x,error}=await sb.functions.invoke('oturum-ac',{body:{token:t,islem:'liste56'}});
+      if(!guncel())return;
+      if(error||x?.kim!==kim||!Array.isArray(x.kartlar)||!Array.isArray(x.dolu)||!Number.isFinite(x.ttl)||x.ttl<=Date.now()-bas)throw Error();
+      if(!$('raporPerde').hidden&&!x.kartlar.some(v=>!v.sadece_baslik&&String(v.id)===secili)){
+        $('raporPerde').hidden=true; $('raporCerceve').src='about:blank'; $('raporDis').removeAttribute('href'); clearInterval(raporTekrar);
+      }
+      sahip56=kim;bitis56=bas+Math.min(x.ttl,45000);filo56=x.dolu;uyum56=x.uyum===true;
+      sunucu=x.kartlar.map(kapaliTemizle);bagli=true;sonAlis=saat();yaz('sonAlis',sonAlis);
+      clearTimeout(alarm56);
+      alarm56=setTimeout(()=>{dusur56();yenile();},Math.max(0,bitis56-Date.now()));
+      ciz();
+      const g=await sb.rpc('santral_gecikme');
+      if(!guncel())return;
+      santralSn=g.error?null:g.data;
+      const nos=sunucu.filter(v=>!v.sadece_baslik).map(v=>v.id);
+      if(nos.length){
+        const r=await sb.from('olay_raporlari').select('vaka_no').in('vaka_no',nos).limit(300);
+        if(!guncel())return;
+        if(!r.error)raporlar=new Set(r.data.map(v=>String(v.vaka_no)));
+      }else raporlar=new Set();
+      ciz();
+    }catch(_){if(guncel())dusur56();}
   }
 
   /* ---------- Ekran ---------- */
@@ -326,6 +354,7 @@
   }
 
   function kart(v) {
+    if(v.sadece_baslik)return '<article class="kart"><div class="v55" style="background:#34465a"><h3>'+esc(v.tanim)+'</h3></div></article>';
     const id = esc(v.id);
     const kapali = vakaKapali(v);
     const tamamlandi = operasyonBitti(v);
@@ -366,25 +395,26 @@
     </article>`;
   }
 
-  const mesgul = (l) => new Set(l.filter((v) => !v.donus).flatMap((v) => v.dispatches.map((d) => d.plate)));
+  const mesgul = l => new Set([...filo56,...l.filter(v=>!v.donus&&!v.yol_donus).flatMap(v=>v.dispatches.map(d=>d.plate))]);
 
   function ciz() {
     const l = vakalar();
     const uyari = [];
+    if(!uyum56)uyari.push(['k','Nöbet takvimi ve aktif vardiya uyuşmuyor. Santrale bildirin.']);
     if (!bagli) uyari.push(['k', `Sunucuya ulaşılamıyor. Yeni vaka GELMEYEBİLİR. Son güncelleme: ${sonAlis || 'yok'}`]);
     else if (santralSn === null || santralSn > 180) uyari.push(['k', 'Santral bilgisayarı takibi çalışmıyor görünüyor. Vakalar uygulamaya düşmeyebilir.']);
     if (kuyruk.length) uyari.push(['', `${kuyruk.length} işlem gönderilmeyi bekliyor.`]);
     $('uyarilar').innerHTML = uyari.map(([s, m]) => `<div class="uyari ${s}">${esc(m)}</div>`).join('');
     $('durum').textContent = bagli ? `Bağlı · ${sonAlis}` : 'Çevrimdışı';
     const b = mesgul(l);
-    $('hazir').textContent = `${ARACLAR.filter((p) => !b.has(p)).length}/${ARACLAR.length} araç hazır`;
+    $('hazir').textContent = !sahip56?'Durum bekleniyor':`${ARACLAR.filter((p) => !b.has(p)).length}/${ARACLAR.length} araç hazır`;
 
     // Değişmediyse kartları yeniden çizme (dokunma sırasında düğme kaymasın)
-    const imza = JSON.stringify(l) + l.map(v=>vakaKapali(v)?'1':'0').join('') + [...raporlar].join();
+    const imza = JSON.stringify([filo56,!!sahip56])+JSON.stringify(l) + l.map(v=>vakaKapali(v)?'1':'0').join('') + [...raporlar].join();
     if (imza !== sonCizim) {
       sonCizim = imza;
       $('acik').innerHTML = l.map(kart).join('') || '<p class="not">Vaka yok.</p>';
-      $('filo').innerHTML = ARACLAR.map((p) => `<div class="arac ${b.has(p) ? 'mesgul' : ''}">${p}<span>${b.has(p) ? 'Vakada' : 'Hazır'}</span></div>`).join('');
+      $('filo').innerHTML = !sahip56?'Araç durumu doğrulanamadı':ARACLAR.map((p) => `<div class="arac ${b.has(p) ? 'mesgul' : ''}">${p}<span>${b.has(p) ? 'Vakada' : 'Hazır'}</span></div>`).join('');
     }
   }
 
@@ -737,11 +767,12 @@
     bildirimKur().catch(() => {});
     if (!icapOturum) icapOturum = oku('icapOturumDepo', null);       // önceki girişten saklanan icap oturumu
     if (!icapYuklendi) { icapYuklendi = true; $('icapCerceve').src = ICAP_URL; }   // icap oturumu arka planda hazır olsun
-    sb.channel('vakalar-canli').on('postgres_changes', { event: '*', schema: 'public', table: 'vakalar' }, () => yenile()).subscribe();
+    sb.channel('vakalar-canli').on('postgres_changes', { event: '*', schema: 'public', table: 'ivts56_sinyal' }, () => yenile()).subscribe();
     setInterval(yenile, 15000);
     // Ağ yoksa da vardiya bitişi geldiğinde ekrandaki geçici verileri kaldır.
     const devirEkranTemizle=()=>{
       if (!yetkili || cikisAliyor) return;
+      if(sahip56&&(sahip56!==icapKimlik()||Date.now()>=bitis56)){dusur56();yenile();return;}
       if (sunucu.some(v=>vakaKapali(v) && (v.telefon||v.adres||v.adres_not||v.aciklama||v.haber_veris))) {
         sunucu=sunucu.map(kapaliTemizle); vakaOnbellekYaz(sunucu);
       }
@@ -749,6 +780,9 @@
     };
     setInterval(devirEkranTemizle,5000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)devirEkranTemizle()});
+    window.addEventListener('offline',dusur56);
+    window.addEventListener('storage',e=>{if(sahip56&&sahip56!==icapKimlik()){temiz56();kontrol();}});
+    window.addEventListener('pageshow',e=>{if(e.persisted){temiz56();yenile();}});
     window.addEventListener('online', yenile);
     window.addEventListener('online', cihazEsle);
     setInterval(cihazEsle, 30000);
@@ -799,7 +833,7 @@
   let cikisAliyor = false;
   async function tamCikis(icapaBildir = true) {
     if(cikisAliyor) return;
-    cikisAliyor = true; yetkili=false;
+    cikisAliyor = true; yetkili=false; temiz56();
     clearTimeout(izZaman); izKapat(); izSahip=false;
     await Promise.race([izYaz(true),new Promise(r=>setTimeout(r,1200))]);
     clearTimeout(tekrar); clearInterval(icapTekrar);
@@ -833,6 +867,7 @@
   yeniden.onclick=()=>kontrol();
   perde.append(bilgi,yeniden); document.body.append(perde);
   function bekle(m){
+    temiz56();
     izKapat(); izHata=m.startsWith('Personel')?'Personel sorgusu':'Bağlantı veya doğrulama';
     yetkili=false;
     clearInterval(icapTekrar); clearInterval(raporTekrar);
@@ -847,6 +882,7 @@
     return ' · İcap '+x.kod+' (HTTP '+x.durum+') · '+new Date(x.zaman).toLocaleString('tr-TR');
   }
   function yenidenGiris(m){
+    temiz56();
     izSahip=false; izKapat(); yetkili=false;
     clearInterval(icapTekrar);clearInterval(raporTekrar);
     $('uygulama').hidden=true; $('girisOk').hidden=true;
@@ -1018,8 +1054,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 5.5.1</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 5.5.1</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 5.6</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 5.6</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
