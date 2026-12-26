@@ -113,6 +113,17 @@
     #vakaSistemLog .logUst{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--soluk)}
     #vakaSistemLog .logAd{font-weight:700;font-size:15px;margin-top:4px}
     #vakaSistemLog .logHareket{font-size:14px;margin:3px 0}
+    /* 6.0.7 — Yalnızca Sistem Log görünümü. */
+    #vakaSistemLog .logOzet{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 8px}
+    #vakaSistemLog .logOzet button{flex:1 1 auto;min-height:40px;padding:7px 9px;border:1px solid var(--cizgi);border-radius:9px;background:var(--bg);color:var(--yazi);font:700 13px/1.25 system-ui;text-align:center;cursor:pointer}
+    #vakaSistemLog .logOzet button[data-log-atla="yeni"]{background:#173e5c;border-color:#173e5c;color:#fff}
+    #vakaSistemLog .logOzet button:focus-visible,#vakaSistemLog .logKaydir:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+    #vakaSistemLog .logOzet strong{font-size:13px;color:var(--yazi)}
+    #vakaSistemLog .logKaydir{position:relative;max-height:min(50vh,480px);max-height:min(50dvh,480px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#8da3b8 transparent;border:1px solid var(--cizgi);border-radius:11px;background:var(--kart)}
+    #vakaSistemLog .logKaydir .logKayit{padding:10px 11px;color:var(--yazi)}
+    #vakaSistemLog .logKaydir .logKayit:last-child{border-bottom:0}
+    #vakaSistemLog .logKaydir .logUst{align-items:baseline;flex-wrap:wrap;column-gap:10px;row-gap:2px}
+    #vakaSistemLog .logBolum{margin:0;padding:8px 11px;background:var(--bg);border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi);color:var(--yazi);font-size:12px;font-weight:700}
   `;
   document.head.appendChild(kompaktStil);
 
@@ -613,12 +624,28 @@
         if(istek===logIstek) $('logListe').textContent=m;
         return;
       }
-      $('logListe').innerHTML = data.kayitlar.length ? data.kayitlar.map(x => {
+      const logSatirlar = data.kayitlar.map(x => {
         const tarih = new Date(x.created_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
         return `<div class="logKayit"><div class="logUst"><b>Vaka #${esc(x.vaka_no)}</b><span>${esc(tarih)}</span></div><div class="logAd">${esc(x.personel_adi)}</div><div class="logHareket">${esc(x.hareket)}</div>${x.detay ? `<div class="not">${esc(x.detay)}</div>` : ''}</div>`;
-      }).join('') : 'Henüz log kaydı yok.';
+      });
+      const yeniAdet = Math.min(20, logSatirlar.length);
+      const eskiAdet = logSatirlar.length - yeniAdet;
+      $('logListe').innerHTML = logSatirlar.length ?
+        '<div class="logOzet">' + (eskiAdet ?
+          '<button type="button" data-log-atla="yeni" aria-controls="logKaydir67">↑ Son 20 hareket</button><button type="button" data-log-atla="eski" aria-controls="logKaydir67">↓ Eski kayıtlar (' + eskiAdet + ')</button>' :
+          '<strong>Son ' + yeniAdet + ' hareket</strong>') +
+        '</div><div id="logKaydir67" class="logKaydir" role="region" aria-label="Kaydırılabilir sistem log kayıtları" tabindex="0">' +
+        '<div>' + logSatirlar.slice(0,yeniAdet).join('') + '</div>' +
+        (eskiAdet ? '<h4 id="logEski67" class="logBolum">Daha eski kayıtlar · ' + eskiAdet + ' hareket</h4><div>' + logSatirlar.slice(yeniAdet).join('') + '</div>' : '') +
+        '</div>' : 'Henüz log kaydı yok.';
     } catch (_) { if(istek===logIstek) $('logListe').textContent='Sistem Log bağlantısı kurulamadı.'; }
   }
+  $('logListe').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-log-atla]');
+    const alan=$('logKaydir67');
+    if(!b || !alan) return;
+    alan.scrollTop=b.dataset.logAtla==='eski'?($('logEski67')?.offsetTop||0):0;
+  });
   $('logYenile').onclick=logYukle;
   $('logVakaNo').addEventListener('keydown',e=>{if(e.key==='Enter') logYukle();});
   document.querySelector('nav').addEventListener('click', (e) => {
@@ -1163,8 +1190,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.6</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.6</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.7</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.7</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
