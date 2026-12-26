@@ -1231,7 +1231,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.3';
+  const ayarSurum69='6.1.4';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1498,6 +1498,8 @@
   // 6.1.1 — Yalnız Asistan bölümüne dört bağımsız araç eklenir.
   const asistanStil611=document.createElement('style');
   asistanStil611.textContent=`
+    /* 6.1.4 — Kullanıcı isteğiyle teknik rehber geçici olarak gizlendi. */
+    #asistanKisayollar70 #asistan611-hesap{display:none!important}
     #asistanKisayollar70 .a611-purple{background:linear-gradient(145deg,#9876d4,#573095)}
     #asistanKisayollar70 .a611-red{background:linear-gradient(145deg,#d45451,#9d2026)}
     #ayarPanel69 .a611-card{padding:13px;border:1px solid #dbe3eb;border-radius:12px;margin:0 0 10px;background:#f8fafc}
@@ -1732,7 +1734,7 @@
     return '<section class="a613-ev" aria-label="Elektrikli araç yangınları teknik rehberi">'+
       '<div class="a613-evhero"><div><h4>Elektrikli Araç Yangınları</h4><p>Batarya, yüksek gerilim, müdahale yöntemleri ve ekipmanlar</p></div>'+evFoto613(0,'Temsilî elektrikli araç ve çekiş bataryası')+'</div>'+
       '<div class="a613-alert">Can güvenliği önce gelir. Bu bilgiler eğitim amaçlıdır. Olay yeri komutası, araç marka/model/yılına ait güncel üretici Acil Müdahale Kılavuzu (ERG) ve kurum prosedürleri esastır. Görseller kullanım talimatı değildir.</div>'+
-      '<p class="a613-caption">Görseller eğitim ve bilgi amaçlıdır. Bilimsel deney fotoğrafları ve üretici kılavuzları Kaynaklar bölümündedir.</p>'+
+      '<p class="a613-caption">Görseller temsilî eğitim görselleridir. Bilimsel deney fotoğrafları ve üretici kılavuzları Kaynaklar bölümündedir. Bilgiler 26.12.2026 tarihinde gözden geçirildi.</p>'+
       g('Araç tanıma ve özel tehlikeler',
         k('BEV · PHEV · HEV','Araç tipleri','','Tam elektrikli, şarj edilebilir hibrit ve hibrit araçlarda yüksek gerilim bulunabilir. Marka/model/yılını doğrula; yalnız araç görünümü veya plaka üzerinden karar verme. Kurtarma kartında batarya, kablo, hava yastığı ve kesilmemesi gereken bölgeler tanımlanır.')+
         k('Termal kaçak (thermal runaway)','Batarya tehlikesi','danger','Hasarlı hücrelerde kontrolsüz ısı artışı komşu hücrelere yayılabilir. Alev veya duman kesilse bile batarya içinde tepkime sürebilir.',6,'Temsilî elektrikli araç yangını; müdahale gösterimi değil')+
@@ -1822,8 +1824,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.3</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.3</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.4</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.4</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
