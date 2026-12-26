@@ -699,7 +699,7 @@
     document.querySelectorAll('nav button').forEach((x) => x.removeAttribute('aria-current'));
     b.setAttribute('aria-current', 'page');
     document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 's-' + b.dataset.s; });
-    if (b.dataset.s === 'ayarlar') { if(ayarMod69==='takvim') ayarKapat69(); logYukle(); if(izSahip) izOku(); else izPlanla(); }
+    if (b.dataset.s === 'ayarlar') { if(asistanMod611.has(ayarMod69)) ayarKapat69(); logYukle(); if(izSahip) izOku(); else izPlanla(); }
     else { ayarKapat69(); izKapat(); logIstek++; $('logListe').textContent=''; }
   });
 
@@ -1010,7 +1010,7 @@
     try {await webCikis();}catch(_){}
     await Promise.allSettled([sb.auth.signOut({scope:'local'}),ic.auth.signOut({scope:'local'})]);
     const diger=kuyruk.filter(k=>k.kimlik!==icapKimlik());
-    for(const k of ['ivts-giris-v4','ivts-tani-v4-icap','ivts-tani-v4-vaka','icapOturumDepo','ivts-kisi-v2','sb-'+new URL(URL_).hostname.split('.')[0]+'-auth-token','kisi','vakalar','raporlar','sonAlis','fcm','kuyruk']) localStorage.removeItem(k);
+    for(const k of ['ivts-giris-v4','ivts-tani-v4-icap','ivts-tani-v4-vaka','icapOturumDepo','ivts-kisi-v2','sb-'+new URL(URL_).hostname.split('.')[0]+'-auth-token','kisi','vakalar','raporlar','sonAlis','fcm','kuyruk','ivts611-kontrol']) localStorage.removeItem(k);
     if(diger.length) yaz('kuyruk',diger);
     location.reload();
   }
@@ -1231,7 +1231,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.0';
+  const ayarSurum69='6.1.1';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1333,6 +1333,7 @@
   let ayarSira69=0, ayarTestSira69=0, ayarTestMesgul69=false, ayarAy69=0, ayarYil69=0, ayarMod69='';
   const ayarAktif69=()=>yetkili&&!cikisAliyor&&!!icapKimlik()&&!$('s-ayarlar').hidden&&$('icapEkran').hidden;
   const asistanAktif70=()=>yetkili&&!cikisAliyor&&!!icapKimlik()&&!asistanBolum70.hidden&&$('icapEkran').hidden;
+  const asistanMod611=new Set(['takvim','telefon','sure','hesap','kontrol']);
   function ayarKapat69(){
     ayarSira69++; ayarMod69='';
     if(ayarPanel69.open) ayarPanel69.close();
@@ -1344,7 +1345,7 @@
   $('ayarKapat69').onclick=ayarKapat69;
   ayarPanel69.addEventListener('cancel',e=>{e.preventDefault();ayarKapat69()});
   function ayarAc69(baslik,mod){
-    if(!(mod==='takvim'?asistanAktif70():ayarAktif69()))return false;
+    if(!(asistanMod611.has(mod)?asistanAktif70():ayarAktif69()))return false;
     ayarSira69++; ayarMod69=mod; $('ayarBaslik69').textContent=baslik;
     if(!ayarPanel69.open)ayarPanel69.showModal();
     return true;
@@ -1494,6 +1495,232 @@
   };
 
 
+  // 6.1.1 — Yalnız Asistan bölümüne dört bağımsız araç eklenir.
+  const asistanStil611=document.createElement('style');
+  asistanStil611.textContent=`
+    #asistanKisayollar70 .a611-purple{background:linear-gradient(145deg,#9876d4,#573095)}
+    #asistanKisayollar70 .a611-red{background:linear-gradient(145deg,#d45451,#9d2026)}
+    #ayarPanel69 .a611-card{padding:13px;border:1px solid #dbe3eb;border-radius:12px;margin:0 0 10px;background:#f8fafc}
+    #ayarPanel69 .a611-contact{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid #e1e7ed;min-width:0}
+    #ayarPanel69 .a611-contact div{flex:1;min-width:0}
+    #ayarPanel69 .a611-contact b{font-size:14px;display:block;line-height:1.3}
+    #ayarPanel69 .a611-contact span{display:block;font-size:13px;color:#526477;margin-top:3px;font-variant-numeric:tabular-nums}
+    #ayarPanel69 .a611-call{display:flex;align-items:center;justify-content:center;gap:5px;min-height:43px;flex:none;padding:0 12px;background:#116a49;color:white;border-radius:9px;font-size:13px;font-weight:750;text-decoration:none}
+    #ayarPanel69 .a611-call svg{width:17px;height:17px}
+    #ayarPanel69 .a611-heading{margin:8px 0 3px;font-size:13px;color:#4a5c72;font-weight:750}
+    #ayarPanel69 .a611-average{background:linear-gradient(140deg,#264f79,#183858);color:#fff;border-radius:14px;padding:18px;text-align:center}
+    #ayarPanel69 .a611-average span{display:block;font-size:13px;color:#e0ebf6}
+    #ayarPanel69 .a611-average strong{display:block;font-size:clamp(27px,8vw,38px);line-height:1.25;margin:9px 0;font-variant-numeric:tabular-nums}
+    #ayarPanel69 .a611-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+    #ayarPanel69 .a611-metrics div{padding:10px;border:1px solid #dce5ef;border-radius:10px;text-align:center;background:#f6f9fc}
+    #ayarPanel69 .a611-metrics b{display:block;font-size:19px;color:#173e5c}
+    #ayarPanel69 .a611-metrics small{font-size:12px;color:#536578}
+    #ayarPanel69 .a611-form label{font-size:13px;color:#536578;font-weight:650;margin:11px 0 0}
+    #ayarPanel69 .a611-form input,#ayarPanel69 .a611-form select{background:white;color:#172737;border:1px solid #cbd5e1;padding:11px;font-size:16px;width:100%;min-width:0}
+    #ayarPanel69 .a611-form button,#ayarPanel69 .a611-action{min-height:44px;width:100%;border:1px solid #d4e0eb;border-radius:9px;font:750 14px system-ui;color:#173e5c;background:#edf3f8;margin-top:12px;cursor:pointer}
+    #ayarPanel69 .a611-form button{background:#173e5c;color:#fff;border-color:#173e5c}
+    #ayarPanel69 .a611-result{border-radius:11px;background:#e9f6ef;color:#15563f;padding:12px;line-height:1.5;font-size:14px;margin-top:12px;overflow-wrap:anywhere}
+    #ayarPanel69 .a611-result:empty{display:none}
+    #ayarPanel69 .a611-result b{font-size:18px}
+    #ayarPanel69 .a611-result.a611-error{background:#fff1ed;color:#8c3017}
+    #ayarPanel69 .a611-checkhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 8px;border-bottom:1px solid #dce5eb}
+    #ayarPanel69 .a611-checkhead strong{font-size:14px}
+    #ayarPanel69 .a611-checkhead small{font-size:12px;color:#526477;white-space:nowrap}
+    #ayarPanel69 .a611-check{display:flex;align-items:flex-start;gap:10px;padding:9px 1px;border-bottom:1px solid #e3e9f0;margin:0;font-size:14px;line-height:1.4;color:#273746;cursor:pointer}
+    #ayarPanel69 .a611-check input{width:21px;height:21px;flex:none;accent-color:#176e50;margin:0;padding:0}
+    #ayarPanel69 .a611-check input:checked+span{color:#176e50}
+    #ayarPanel69 .a611-clear{background:#fff;border:1px solid #d4dde8;border-radius:8px;padding:7px 10px;font:650 12px system-ui;color:#536578;margin:9px 0 0;min-height:36px;cursor:pointer}
+  `;
+  document.head.appendChild(asistanStil611);
+  const asistanAraclar611=[
+    ['telefon','Önemli Telefonlar','Acil ve kurumsal numaralar','a69-green','<path d="M6 3h4l2 5-3 2c1.6 3 3 4.5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 3-2Z"/>'],
+    ['sure','Müdahale Süreleri','İstasyondan çıkış – olay yerine varış','a611-red','<circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 3V2m0 7v4l3 2M18 6l2-2"/>'],
+    ['hesap','İtfaiyecilik Hesaplamaları','Su, depo hacmi ve birim dönüşümleri','a611-purple','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/>'],
+    ['kontrol','Kontrol Listeleri','Nöbet ve görev hatırlatmaları','a69-orange','<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 3-4m-5 8 2 2 3-4m2-3h2m-2 6h2"/>']
+  ];
+  for(const [id,baslik,alt,renk,ikon] of asistanAraclar611){
+    const b=document.createElement('button');
+    b.type='button';b.id='asistan611-'+id;b.className='a69-btn';
+    b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','ayarPanel69');
+    b.innerHTML='<span class="a69-icon '+renk+'">'+a69Icon(ikon)+'</span><span class="a69-text"><b>'+baslik+'</b><small>'+alt+'</small></span><span class="a69-next" aria-hidden="true">›</span>';
+    $('asistanKisayollar70').appendChild(b);
+  }
+  const asistanDevam611=mod=>ayarPanel69.open&&ayarMod69===mod&&asistanAktif70();
+  const telefonVeri611=[
+    ['Acil yardım','112 Acil Çağrı Merkezi','112','112'],
+    ['Altyapı','KOSKİ / Su arıza','185','185'],
+    ['Altyapı','MEDAŞ / Elektrik arıza','186','186'],
+    ['Altyapı','Selçukgaz / Doğal gaz acil','187','187'],
+    ['Belediye ve kurumlar','Konya Büyükşehir / Açık Kapı','153','153'],
+    ['Belediye ve kurumlar','Konya Büyükşehir Belediyesi','444 55 42','4445542'],
+    ['Belediye ve kurumlar','Seydişehir Belediyesi','0332 582 34 28','+903325823428'],
+    ['Belediye ve kurumlar','Seydişehir Kaymakamlığı','0332 582 30 06','+903325823006'],
+    ['Belediye ve kurumlar','Seydişehir Devlet Hastanesi santral','0332 582 39 30','+903325823930']
+  ];
+  // Resmi kamu kaynakları: 112.gov.tr, konya.bel.tr/s/cagri-merkezi, koski.gov.tr,
+  // meramedas.com.tr, selcukgaz.com.tr, seydisehir.bel.tr/iletisim,
+  // seydisehir.gov.tr/iletisim, seydisehirdh.saglik.gov.tr/TR-573336/adres-telefon.html
+  $('asistan611-telefon').onclick=()=>{
+    if(!ayarAc69('Önemli Telefonlar','telefon'))return;
+    let grup='',html='';
+    for(const [g,ad,num,tel] of telefonVeri611){
+      if(grup!==g){grup=g;html+='<h4 class="a611-heading">'+esc(g)+'</h4>';}
+      html+='<div class="a611-contact"><div><b>'+esc(ad)+'</b><span>'+esc(num)+'</span></div><a class="a611-call" href="tel:'+esc(tel)+'" aria-label="'+esc(ad)+' ara">'+a69Icon('<path d="M6 3h4l2 5-3 2c2 4 4 6 8 8l2-3 5 2v3c0 1-1 2-2 2C10 22 2 14 2 4c0-1 1-1 4-1Z"/>')+' Ara</a></div>';
+    }
+    ayarGovde69.innerHTML=html+'<p class="a69-note">Numaralar resmî kurum sayfalarından 26.12.2026 tarihinde kontrol edildi. Acil yardım için 112.</p>';
+  };
+
+  // Sunucudan yalnız toplam değerler alınır; vaka listeleri veya kişisel bilgiler istenmez.
+  function sureYazi611(sn){
+    if(!Number.isInteger(sn)||sn<0)return '—';
+    const h=Math.floor(sn/3600),m=Math.floor(sn%3600/60),s=sn%60;
+    return (h?h+' sa ':'')+m+' dk '+String(s).padStart(2,'0')+' sn';
+  }
+  function sureCiz611(d,hata=''){
+    const hazir=d?.ok===true;
+    const basladi=hazir&&Date.parse(d.an)>=Date.parse(d.baslangic);
+    const ort=hazir&&basladi&&d.gecerli>0?sureYazi611(d.ortalama_sn):'—';
+    const alt=!hazir?'Hesaplama verisi alınamadı':!basladi?'1 Ocak 2027’de hesaplama başlayacak':!d.gecerli?'Henüz geçerli çıkış–varış kaydı yok':'İlk çıkan araç esas alınır';
+    ayarGovde69.innerHTML='<div class="a611-average"><span>Çıkış – Varış Ortalama Süresi</span><strong>'+esc(ort)+'</strong><span>'+esc(alt)+'</span></div>'+
+      '<div class="a611-metrics"><div><b>'+esc(hazir?d.gecerli:'—')+'</b><small>Hesaba katılan vaka</small></div><div><b>'+esc(hazir?d.eksik:'—')+'</b><small>Eksik / geçersiz saat</small></div></div>'+
+      '<div class="a611-card"><b>Başlangıç: 01.01.2027</b><p class="a69-note">Vaka alınma zamanı 1 Ocak 2027 00.00 (Türkiye saati) veya sonrası olan vakalar hesaplanır. İlk araç çıkışı ile olay yerine varış arasındaki süre kullanılır. Görev atanmayan ve çıkış/varış saati eksik vakalar ortalamaya alınmaz. Gece yarısını aşan süre ertesi güne aktarılır.</p></div>'+
+      (hata?'<p class="a69-note" role="status">'+esc(hata)+'</p>':'')+
+      (hazir?'<p class="a69-note">Son hesaplama: '+esc(new Date(d.an).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}))+'</p>':'')+
+      '<button type="button" class="a69-refresh" id="sureB611">Yenile</button>';
+    $('sureB611').onclick=sureOku611;
+  }
+  async function sureOku611(){
+    if(!asistanDevam611('sure'))return;
+    const n=++ayarSira69,kim=icapKimlik();
+    const devam=()=>n===ayarSira69&&asistanDevam611('sure')&&kim===icapKimlik();
+    ayarGovde69.textContent='Müdahale süreleri hesaplanıyor…';
+    try{
+      const token=oku('icapOturumDepo',null)?.access_token;
+      if(!token)throw Error('Kişisel oturum doğrulanamadı.');
+      const {data,error}=await sb.functions.invoke('ivts-mudahale-ozeti',{body:{islem:'ozet',token}});
+      if(error||!data?.ok)throw Error('Müdahale süreleri şu anda alınamadı. Yeniden deneyin.');
+      if(Date.parse(data.baslangic)!==Date.parse('2027-01-01T00:00:00+03:00')||!Number.isFinite(Date.parse(data.an))||
+        !Number.isSafeInteger(data.gecerli)||data.gecerli<0||!Number.isSafeInteger(data.eksik)||data.eksik<0||
+        (data.gecerli===0?data.ortalama_sn!==null:!Number.isInteger(data.ortalama_sn)||data.ortalama_sn<0||data.ortalama_sn>=86400))throw Error('Özet doğrulanamadı.');
+      if(devam())sureCiz611(data);
+    }catch(e){if(devam())sureCiz611(null,e.message||'Veri alınamadı.');}
+  }
+  $('asistan611-sure').onclick=()=>{if(ayarAc69('Müdahale Süreleri','sure'))sureOku611()};
+
+  // Basit geometrik/matematiksel araçlar; taktik, pompa ayarı veya güvenlik onayı değildir.
+  const hesapList611={
+    dik:{ad:'Dikdörtgen depo hacmi',alan:[['Uzunluk (m)','2'],['Genişlik (m)','1,5'],['Yükseklik (m)','1']],not:'İç ölçülere göre tam geometrik hacim.'},
+    sil:{ad:'Silindirik depo hacmi',alan:[['İç çap (m)','1,5'],['Silindir uzunluğu / yüksekliği (m)','2']],not:'Düz uçlu tam silindir, iç ölçüler esas alınır.'},
+    dol:{ad:'Depo dolum süresi',alan:[['Doldurulacak miktar (litre)','3000'],['Ölçülen sabit debi (L/dk)','250']],not:'Sabit ölçülmüş giriş debisi ve kayıpsız dolum varsayımı.'},
+    lt:{ad:'Litre → metreküp',alan:[['Hacim (litre)','1000']],not:'1 m³ = 1.000 L.'},
+    m3:{ad:'Metreküp → litre',alan:[['Hacim (m³)','1']],not:'1 m³ = 1.000 L.'},
+    deb:{ad:'Debi birim dönüşümü',alan:[['Debi (L/dk)','250']],not:'L/dk, L/sn ve m³/saat arasında matematiksel dönüşüm.'}
+  };
+  function hesapSayi611(x){
+    const s=String(x??'').trim();
+    if(!/^\d+(?:[.,]\d{1,6})?$/.test(s))return null;
+    const n=Number(s.replace(',','.'));
+    return Number.isFinite(n)&&n>0&&n<=1000000000?n:null;
+  }
+  const hesapFmt611=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:4});
+  function hesapSonuc611(t,a){
+    if(!hesapList611[t]||a.length!==hesapList611[t].alan.length||a.some(n=>n===null||!Number.isFinite(n)||n<=0))return null;
+    if(t==='dik'||t==='sil'){
+      const m=t==='dik'?a[0]*a[1]*a[2]:Math.PI*(a[0]/2)**2*a[1];
+      if(!Number.isFinite(m)||m>1e12)return null;
+      return '<b>'+hesapFmt611(m*1000)+' L</b><br>'+hesapFmt611(m)+' m³ · Geometrik tam hacim';
+    }
+    if(t==='dol'){
+      const dk=a[0]/a[1];
+      if(!Number.isFinite(dk)||dk>1e9)return null;
+      const tam=Math.round(dk*60),h=Math.floor(tam/3600),m=Math.floor(tam%3600/60),sn=tam%60;
+      return '<b>'+hesapFmt611(dk)+' dakika</b><br>'+hesapFmt611(h)+' sa '+m+' dk '+sn+' sn · Teorik dolum süresi';
+    }
+    if(t==='lt')return '<b>'+hesapFmt611(a[0]/1000)+' m³</b><br>'+hesapFmt611(a[0])+' L';
+    if(t==='m3')return '<b>'+hesapFmt611(a[0]*1000)+' L</b><br>'+hesapFmt611(a[0])+' m³';
+    if(t==='deb')return '<b>'+hesapFmt611(a[0]/60)+' L/sn</b><br>'+hesapFmt611(a[0]*.06)+' m³/saat';
+    return null;
+  }
+  function hesapCiz611(t='dik'){
+    if(!asistanDevam611('hesap'))return;
+    if(!hesapList611[t])t='dik';
+    const d=hesapList611[t];
+    ayarGovde69.innerHTML='<div class="a611-form"><label for="hesapTur611">Hesaplama türü</label><select id="hesapTur611">'+Object.entries(hesapList611).map(([k,v])=>'<option value="'+k+'"'+(k===t?' selected':'')+'>'+esc(v.ad)+'</option>').join('')+'</select>'+
+      '<form id="hesapForm611">'+d.alan.map(([ad,ip],i)=>'<label for="hesapGirdi611-'+i+'">'+esc(ad)+'</label><input type="text" inputmode="decimal" autocomplete="off" id="hesapGirdi611-'+i+'" placeholder="'+esc(ip)+'" required>').join('')+
+      '<button type="submit">Hesapla</button></form><div class="a611-result" id="hesapSon611" role="status"></div></div>'+
+      '<p class="a69-note">'+esc(d.not)+' Bu araç matematiksel tahmin içindir; müdahale planı, pompa ayarı veya güvenlik onayı değildir. Gerçek değerleri ekipman ölçümleriyle doğrulayın.</p>';
+    $('hesapTur611').onchange=e=>hesapCiz611(e.target.value);
+    $('hesapForm611').onsubmit=e=>{
+      e.preventDefault();if(!asistanDevam611('hesap'))return;
+      const a=d.alan.map((_,i)=>hesapSayi611($('hesapGirdi611-'+i).value));
+      const sonuc=hesapSonuc611(t,a),out=$('hesapSon611');
+      out.classList.toggle('a611-error',!sonuc);
+      if(sonuc)out.innerHTML=sonuc;else out.textContent='Geçerli, sıfırdan büyük ölçüler giriniz. Virgül veya nokta kullanabilirsiniz.';
+    };
+  }
+  $('asistan611-hesap').onclick=()=>{if(ayarAc69('İtfaiyecilik Hesaplamaları','hesap'))hesapCiz611()};
+
+  // Kişisel hatırlatmalar, resmi denetim kayıtları veya araç çalışabilirlik onayı değildir.
+  const kontrolList611=[
+    ['devir','Nöbet teslimi',['Vaka ve araç durum kayıtlarını gözden geçir','Vardiya görev dağılımını gözden geçir','Devir teslim notlarını kontrol et','Bildirilen eksik ve arızaları teslim notuna işle']],
+    ['arac','Araç ve malzeme takibi',['Araçlara ait mevcut kontrol kayıtlarını gözden geçir','Malzeme / zimmet listesini kontrol et','Yakıt ve bakım kayıtlarını gözden geçir','Eksik veya arızalı malzemeyi ilgili sorumluya bildir']],
+    ['gorev','Görev sonrası',['Vaka durum ve zaman kayıtlarını kontrol et','Gerekli olay yeri raporunu kontrol et','Kullanılan malzeme kayıtlarını gözden geçir','Eksik, arıza veya bakım ihtiyacını ilgili kayda bildir']],
+    ['istasyon','İstasyon düzeni',['İstasyon devir notlarını gözden geçir','Ortak kullanım ve garaj düzenini kontrol et','İletişim cihazlarına ait günlük kontrol kaydını gözden geçir']]
+  ];
+  const kontrolKey611='ivts611-kontrol';
+  let kontrolBellek611=null,kontrolEkranGun611='',kontrolEkranKim611='';
+  function kontrolGun611(an=Date.now()){
+    const t=ayarTr69(an);return new Date(Date.UTC(t.y,t.m,t.d-(t.h<9?1:0))).toISOString().slice(0,10);
+  }
+  function kontrolYerel611(){
+    const kim=icapKimlik(),gun=kontrolGun611(),uygun=v=>v&&v.kim===kim&&v.gun===gun&&v.isaretler&&typeof v.isaretler==='object';
+    let v=oku(kontrolKey611,null);if(uygun(kontrolBellek611))v=kontrolBellek611;
+    const isaretler={};
+    if(uygun(v))for(const [id,,liste] of kontrolList611)for(let i=0;i<liste.length;i++){
+      const k=id+'-'+i;if(v.isaretler[k]===true)isaretler[k]=true;
+    }
+    return {kim,gun,isaretler};
+  }
+  function kontrolYaz611(v){
+    if(!asistanDevam611('kontrol')||v.kim!==icapKimlik()||v.gun!==kontrolGun611())return false;
+    kontrolBellek611=v;
+    try{localStorage.setItem(kontrolKey611,JSON.stringify(v));return true;}catch(_){return false;}
+  }
+  function kontrolCiz611(mesaj=''){
+    if(!asistanDevam611('kontrol'))return;
+    const v=kontrolYerel611();kontrolEkranGun611=v.gun;kontrolEkranKim611=v.kim;
+    const guven='<p class="a69-note" style="margin:0 0 12px">Kişisel hatırlatma listesi · Bu cihazda tutulur, 09.00 nöbet değişiminde yeni liste başlar. Resmî THSC, araç güvenlik ve ekipman kontrol kayıtlarının yerine geçmez.</p>';
+    ayarGovde69.innerHTML=guven+kontrolList611.map(([id,ad,liste])=>{
+      const n=liste.filter((_,i)=>v.isaretler[id+'-'+i]).length;
+      return '<div class="a611-card"><div class="a611-checkhead"><strong>'+esc(ad)+'</strong><small id="kontrolAdet611-'+id+'">'+n+' / '+liste.length+'</small></div>'+
+        liste.map((k,i)=>'<label class="a611-check"><input type="checkbox" data-kontrol611="'+id+'-'+i+'"'+(v.isaretler[id+'-'+i]?' checked':'')+'><span>'+esc(k)+'</span></label>').join('')+
+        '<button type="button" class="a611-clear" data-sifir611="'+id+'">Listeyi sıfırla</button></div>';
+    }).join('')+'<p class="a69-note" id="kontrolNot611" role="status">'+esc(mesaj)+'</p>';
+    for(const cb of ayarGovde69.querySelectorAll('[data-kontrol611]'))cb.onchange=()=>{
+      if(!asistanDevam611('kontrol'))return;
+      if(kontrolEkranGun611!==kontrolGun611()||kontrolEkranKim611!==icapKimlik()){kontrolCiz611('Yeni nöbet listesi açıldı.');return;}
+      const cur=kontrolYerel611(),k=cb.dataset.kontrol611;
+      if(cb.checked)cur.isaretler[k]=true;else delete cur.isaretler[k];
+      const ok=kontrolYaz611(cur);
+      const [id,,liste]=kontrolList611.find(x=>k.startsWith(x[0]+'-'));
+      $('kontrolAdet611-'+id).textContent=liste.filter((_,i)=>cur.isaretler[id+'-'+i]).length+' / '+liste.length;
+      $('kontrolNot611').textContent=ok?'': 'Cihaz depolaması kullanılamıyor; işaretler yalnız bu oturumda tutulur.';
+    };
+    for(const b of ayarGovde69.querySelectorAll('[data-sifir611]'))b.onclick=()=>{
+      if(!asistanDevam611('kontrol')||!confirm('Yalnız bu hatırlatma listesinin işaretleri kaldırılsın mı?'))return;
+      const cur=kontrolYerel611();
+      for(const k of Object.keys(cur.isaretler))if(k.startsWith(b.dataset.sifir611+'-'))delete cur.isaretler[k];
+      const ok=kontrolYaz611(cur);kontrolCiz611(ok?'Liste sıfırlandı.':'Yalnız bu oturumdaki liste sıfırlandı.');
+    };
+  }
+  $('asistan611-kontrol').onclick=()=>{if(ayarAc69('Kontrol Listeleri','kontrol'))kontrolCiz611()};
+  function kontrolDevir611(){
+    if(asistanDevam611('kontrol')&&(kontrolEkranGun611!==kontrolGun611()||kontrolEkranKim611!==icapKimlik()))kontrolCiz611('Yeni nöbet listesi açıldı.');
+  }
+  setInterval(kontrolDevir611,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kontrolDevir611()});
+
+
   // Ortak hesapla kişisel denetimi atlamaya izin verme.
   $('girisIst').closest('details')?.setAttribute('hidden','');
   $('girisIst').disabled=true;
@@ -1501,8 +1728,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.0</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.0</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.1</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.1</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
