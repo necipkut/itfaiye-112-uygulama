@@ -1732,7 +1732,7 @@
     return '<section class="a613-ev" aria-label="Elektrikli araç yangınları teknik rehberi">'+
       '<div class="a613-evhero"><div><h4>Elektrikli Araç Yangınları</h4><p>Batarya, yüksek gerilim, müdahale yöntemleri ve ekipmanlar</p></div>'+evFoto613(0,'Temsilî elektrikli araç ve çekiş bataryası')+'</div>'+
       '<div class="a613-alert">Can güvenliği önce gelir. Bu bilgiler eğitim amaçlıdır. Olay yeri komutası, araç marka/model/yılına ait güncel üretici Acil Müdahale Kılavuzu (ERG) ve kurum prosedürleri esastır. Görseller kullanım talimatı değildir.</div>'+
-      '<p class="a613-caption">Görseller yapay zekâyla üretilmiş temsilî eğitim görselleridir. Bilimsel deney fotoğrafları ve üretici kılavuzları Kaynaklar bölümündedir. Bilgiler 26.12.2026 tarihinde gözden geçirildi.</p>'+
+      '<p class="a613-caption">Görseller eğitim ve bilgi amaçlıdır. Bilimsel deney fotoğrafları ve üretici kılavuzları Kaynaklar bölümündedir.</p>'+
       g('Araç tanıma ve özel tehlikeler',
         k('BEV · PHEV · HEV','Araç tipleri','','Tam elektrikli, şarj edilebilir hibrit ve hibrit araçlarda yüksek gerilim bulunabilir. Marka/model/yılını doğrula; yalnız araç görünümü veya plaka üzerinden karar verme. Kurtarma kartında batarya, kablo, hava yastığı ve kesilmemesi gereken bölgeler tanımlanır.')+
         k('Termal kaçak (thermal runaway)','Batarya tehlikesi','danger','Hasarlı hücrelerde kontrolsüz ısı artışı komşu hücrelere yayılabilir. Alev veya duman kesilse bile batarya içinde tepkime sürebilir.',6,'Temsilî elektrikli araç yangını; müdahale gösterimi değil')+
