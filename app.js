@@ -334,8 +334,8 @@
     return '<div class="satir">' + link(h.birlikte, 'Yandex – Yol tarifi') + '</div>' +
       (h.adres && h.not && h.adres !== h.not
         ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-          `<a class="btn" style="width:auto;font-size:13px;min-height:44px;margin:0" target="_blank" rel="noopener" href="${esc(h.adres)}">Sadece adres</a>` +
-          `<a class="btn" style="width:auto;font-size:13px;min-height:44px;margin:0" target="_blank" rel="noopener" href="${esc(h.not)}">Adres açıklaması</a></div>`
+          `<a class="btn ikili" style="width:auto;min-width:0;font-size:13px;min-height:44px;margin:0;padding:8px;gap:5px;background:#e7f0ff;color:#1846a0;border:1px solid #bcd1f1;box-shadow:none" target="_blank" rel="noopener" href="${esc(h.adres)}">${ik('yol')}<span>Sadece adres</span></a>` +
+          `<a class="btn ikili" style="width:auto;min-width:0;font-size:13px;min-height:44px;margin:0;padding:8px;gap:5px;background:#e7f0ff;color:#1846a0;border:1px solid #bcd1f1;box-shadow:none" target="_blank" rel="noopener" href="${esc(h.not)}">${ik('yol')}<span>Adres açıklaması</span></a></div>`
         : '');
   }
 
@@ -409,7 +409,7 @@
     return `<article class="kart ${tamamlandi ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="v55">
         ${vakaBaslik55(v, id, silindi ? 'Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev tamamlandı' : 'Açık Vaka')}
-        ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel veriler nöbet sonunda saat 09.00’da temizlenir.':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
+        ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel Veriler Nöbet Bitişi Saat 09:00\'da Temizlenir':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
         ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
       </div>
       <div class="govde">
@@ -1163,8 +1163,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.5</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.5</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.6</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.6</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
