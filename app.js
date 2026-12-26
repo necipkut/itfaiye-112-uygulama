@@ -516,6 +516,7 @@
   let icapYuklendi = false, icapBaglam = null;
   function anaSekme(ad) {
     const icap = ad === 'icap';
+    if(icap)ayarKapat69();
     document.querySelectorAll('#anaSekme button').forEach((x) => (x.dataset.ana === ad ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
     $('icapEkran').hidden = !icap;
     document.querySelector('main').hidden = icap;
@@ -699,7 +700,7 @@
     b.setAttribute('aria-current', 'page');
     document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 's-' + b.dataset.s; });
     if (b.dataset.s === 'ayarlar') { logYukle(); if(izSahip) izOku(); else izPlanla(); }
-    else { izKapat(); logIstek++; $('logListe').textContent=''; }
+    else { ayarKapat69(); izKapat(); logIstek++; $('logListe').textContent=''; }
   });
 
   let cihazKayitHazir = false, cihazBaglamaIstek = null, cihazSonBag = null;
@@ -998,7 +999,7 @@
   let cikisAliyor = false;
   async function tamCikis(icapaBildir = true) {
     if(cikisAliyor) return;
-    cikisAliyor = true; raporLinkKapat63(); yetkili=false; temiz56();
+    cikisAliyor = true; ayarTemizle69(); raporLinkKapat63(); yetkili=false; temiz56();
     clearTimeout(izZaman); izKapat(); izSahip=false;
     await Promise.race([izYaz(true),new Promise(r=>setTimeout(r,1200))]);
     clearTimeout(tekrar); clearInterval(icapTekrar);
@@ -1032,6 +1033,7 @@
   yeniden.onclick=()=>kontrol();
   perde.append(bilgi,yeniden); document.body.append(perde);
   function bekle(m){
+    ayarTemizle69();
     temiz56();
     izKapat(); izHata=m.startsWith('Personel')?'Personel sorgusu':'Bağlantı veya doğrulama';
     yetkili=false;
@@ -1047,6 +1049,7 @@
     return ' · İcap '+x.kod+' (HTTP '+x.durum+') · '+new Date(x.zaman).toLocaleString('tr-TR');
   }
   function yenidenGiris(m){
+    ayarTemizle69();
     temiz56();
     izSahip=false; izKapat(); yetkili=false;
     clearInterval(icapTekrar);clearInterval(raporTekrar);
@@ -1227,6 +1230,241 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden) izKapat();});
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
+  // 6.0.9 — Ayarlar: üç bağımsız özellik. Diğer ekranlara veya bildirim akışlarına müdahale etmez.
+  const ayarSurum69='6.0.9';
+  const ayarStil69=document.createElement('style');
+  ayarStil69.textContent=`
+    #ayarKisayollar69{display:grid;gap:9px;margin:12px 0 16px}
+    #ayarKisayollar69 .a69-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:65px;padding:10px 12px;text-align:left;border:1px solid #d5dfe8;border-radius:14px;background:#fff;color:#1b2b3a;box-shadow:0 3px 9px #123b6010;font:inherit;cursor:pointer;box-sizing:border-box}
+    #ayarKisayollar69 .a69-icon{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:12px;color:#fff;background:linear-gradient(145deg,#367bc3,#183b69)}
+    #ayarKisayollar69 .a69-green{background:linear-gradient(145deg,#329d84,#125847)}
+    #ayarKisayollar69 .a69-orange{background:linear-gradient(145deg,#d68b38,#9d4c14)}
+    #ayarKisayollar69 .a69-icon svg{width:25px;height:25px;display:block}
+    #ayarKisayollar69 .a69-text{flex:1;min-width:0}
+    #ayarKisayollar69 .a69-text b{display:block;font-size:15px;font-weight:800;line-height:1.25}
+    #ayarKisayollar69 .a69-text small{display:block;font-size:12px;color:#536578;margin:3px 0 0;line-height:1.25}
+    #ayarKisayollar69 .a69-next{font-size:25px;color:#647589;flex:none}
+    #ayarKisayollar69 button:disabled{opacity:.62;cursor:wait}
+    #ayarTestSonuc69{font-size:13px;line-height:1.45;color:#34475c;margin:0;padding:8px 10px;border-radius:9px;background:#eef3fa;overflow-wrap:anywhere}
+    #ayarTestSonuc69:empty{display:none}
+    /* Birleşik test tuşu Android/iPhone için aynı; eski iPhone etkinleştirme düğmesi kalır. */
+    #ivtsWebPushTest{display:none!important}
+    #ayarPanel69{width:min(96vw,540px);max-width:96vw;max-height:87vh;max-height:87dvh;box-sizing:border-box;padding:0;border:none;border-radius:18px;background:#fff;color:#172737;overflow:hidden;box-shadow:0 18px 60px #071a3d55}
+    #ayarPanel69::backdrop{background:#12243b99;backdrop-filter:blur(2px)}
+    #ayarPanel69 .a69-shell{display:flex;flex-direction:column;max-height:87vh;max-height:87dvh;min-height:0}
+    #ayarPanel69 .a69-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 12px;background:#173e5c;color:#fff;flex:none}
+    #ayarPanel69 .a69-head h3{color:#fff;font-size:17px;font-weight:800;line-height:1.25;margin:0}
+    #ayarPanel69 .a69-head button{width:auto;min-width:40px;height:38px;padding:0 11px;border-radius:9px;border:1px solid #ffffff6b;color:#fff;background:#ffffff1c;font:700 14px system-ui;cursor:pointer}
+    #ayarPanel69 .a69-body{padding:12px;overflow:auto;overscroll-behavior:contain;min-height:0}
+    #ayarPanel69 .a69-calbar{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;gap:6px}
+    #ayarPanel69 .a69-calbar b{font-size:18px;text-align:center;color:#20364e;line-height:1.15}
+    #ayarPanel69 .a69-calbar button,#ayarPanel69 .a69-today,#ayarPanel69 .a69-refresh{font:700 14px system-ui;color:#173e5c;background:#eaf1f8;border:1px solid #d3e0ed;border-radius:9px;min-height:40px;cursor:pointer}
+    #ayarPanel69 .a69-calbar button{font-size:25px;line-height:1}
+    #ayarPanel69 .a69-calbar button:disabled,#ayarPanel69 .a69-refresh:disabled{opacity:.55;cursor:default}
+    #ayarPanel69 .a69-today{display:block;margin:8px auto 12px;padding:0 19px;min-height:34px}
+    #ayarPanel69 .a69-duty{background:#f2f6fa;border:1px solid #dce6ee;border-radius:10px;padding:9px 10px;margin:0 0 12px;font-size:13px;line-height:1.4}
+    #ayarPanel69 .a69-duty strong{font-size:15px;color:#173e5c}
+    #ayarPanel69 .a69-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%}
+    #ayarPanel69 .a69-dow{font-size:11px;font-weight:700;color:#536578;text-align:center;padding:4px 0}
+    #ayarPanel69 .a69-day{min-width:0;min-height:65px;border-radius:7px;padding:5px 2px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;box-sizing:border-box;position:relative;border:2px solid transparent;line-height:1.1}
+    #ayarPanel69 .a69-day strong{font-size:clamp(17px,5vw,25px);font-weight:850;align-self:flex-start;padding-left:3px}
+    #ayarPanel69 .a69-day span{font-size:clamp(9px,2.7vw,12px);font-weight:800;line-height:1.15;text-align:center}
+    #ayarPanel69 .a69-v1{background:#d92f39;color:#fff}
+    #ayarPanel69 .a69-v2{background:#f6b600;color:#151515}
+    #ayarPanel69 .a69-v3{background:#097ca7;color:#fff}
+    #ayarPanel69 .a69-day.a69-active{border:2px solid #172737;box-shadow:0 0 0 1px #172737}
+    #ayarPanel69 .a69-day.a69-active:after{content:'';position:absolute;top:5px;right:4px;width:6px;height:6px;border-radius:50%;background:#172737;border:1px solid white}
+    #ayarPanel69 .a69-legend{display:flex;gap:5px;justify-content:space-between;flex-wrap:wrap;margin:11px 0 0}
+    #ayarPanel69 .a69-legend span{font-size:11px;font-weight:800;border-radius:7px;padding:6px;flex:1;text-align:center;white-space:nowrap}
+    #ayarPanel69 .a69-note{font-size:12px;line-height:1.45;color:#536578;margin:11px 0 0}
+    #ayarPanel69 .a69-status{margin:0;padding:0}
+    #ayarPanel69 .a69-status div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px;padding:11px 0;border-bottom:1px solid #e4e9f0;line-height:1.3}
+    #ayarPanel69 .a69-status dt{color:#536578;font-size:13px}
+    #ayarPanel69 .a69-status dd{margin:0;text-align:right;font-size:14px;font-weight:750;overflow-wrap:anywhere}
+    #ayarPanel69 .a69-status .a69-ok{color:#127147}
+    #ayarPanel69 .a69-status .a69-warn{color:#a13d18}
+    #ayarPanel69 .a69-refresh{width:100%;margin:13px 0 0}
+    @media(max-width:350px){#ayarPanel69 .a69-body{padding:8px}#ayarPanel69 .a69-grid{gap:2px}#ayarPanel69 .a69-day{padding:4px 1px;min-height:57px}#ayarPanel69 .a69-day strong{padding-left:1px}}
+  `;
+  document.head.appendChild(ayarStil69);
+  const a69Icon=icerik=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icerik+'</svg>';
+  const ayarKisayollar69=document.createElement('div');
+  ayarKisayollar69.id='ayarKisayollar69';
+  ayarKisayollar69.innerHTML=
+    '<button type="button" class="a69-btn" id="ayarTest69"><span class="a69-icon a69-orange">'+a69Icon('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>')+'</span><span class="a69-text"><b>Bildirim Testi</b><small>Yalnızca bu cihaza gönder</small></span><span class="a69-next" aria-hidden="true">›</span></button>'+
+    '<p id="ayarTestSonuc69" role="status" aria-live="polite"></p>'+
+    '<button type="button" class="a69-btn" id="ayarTakvim69" aria-haspopup="dialog" aria-controls="ayarPanel69"><span class="a69-icon">'+a69Icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 4h2m4 0h2m-8 3h2m4 0h2"/>')+'</span><span class="a69-text"><b>Vardiya Takvimi</b><small>24/48 nöbet planı</small></span><span class="a69-next" aria-hidden="true">›</span></button>'+
+    '<button type="button" class="a69-btn" id="ayarCihaz69" aria-haspopup="dialog" aria-controls="ayarPanel69"><span class="a69-icon a69-green">'+a69Icon('<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9 11l2 2 4-4m-4 8h2"/>')+'</span><span class="a69-text"><b>Cihaz Durumu</b><small>Oturum, bağlantı ve bildirim izni</small></span><span class="a69-next" aria-hidden="true">›</span></button>';
+  $('bildirimDurumu').before(ayarKisayollar69);
+  const ayarPanel69=document.createElement('dialog');
+  ayarPanel69.id='ayarPanel69';
+  ayarPanel69.setAttribute('aria-labelledby','ayarBaslik69');
+  ayarPanel69.innerHTML='<div class="a69-shell"><div class="a69-head"><h3 id="ayarBaslik69"></h3><button type="button" id="ayarKapat69" aria-label="Pencereyi kapat">Kapat ×</button></div><div class="a69-body" id="ayarGovde69"></div></div>';
+  document.body.appendChild(ayarPanel69);
+  const ayarGovde69=$('ayarGovde69'), ayarTestBtn69=$('ayarTest69'), ayarTestYazi69=$('ayarTestSonuc69');
+  let ayarSira69=0, ayarTestSira69=0, ayarTestMesgul69=false, ayarAy69=0, ayarYil69=0, ayarMod69='';
+  const ayarAktif69=()=>yetkili&&!cikisAliyor&&!!icapKimlik()&&!$('s-ayarlar').hidden&&$('icapEkran').hidden;
+  function ayarKapat69(){
+    ayarSira69++; ayarMod69='';
+    if(ayarPanel69.open) ayarPanel69.close();
+    ayarGovde69.textContent='';
+  }
+  function ayarTemizle69(){
+    ayarKapat69(); ayarTestSira69++; ayarTestMesgul69=false; ayarTestBtn69.disabled=false; ayarTestYazi69.textContent='';
+  }
+  $('ayarKapat69').onclick=ayarKapat69;
+  ayarPanel69.addEventListener('cancel',e=>{e.preventDefault();ayarKapat69()});
+  function ayarAc69(baslik,mod){
+    if(!ayarAktif69())return false;
+    ayarSira69++; ayarMod69=mod; $('ayarBaslik69').textContent=baslik;
+    if(!ayarPanel69.open)ayarPanel69.showModal();
+    return true;
+  }
+
+  // Aynı vardiya hesabı: İcap yetki kuralı ivts56_yetkim, 22 Aralık 2026 saat 09.00 = 1. vardiya.
+  // Takvim, her hücrede o tarihte 09.00'da başlayan nöbeti gösterir.
+  const ayarGunMs69=86400000, ayarReferans69=Date.UTC(2026,11,22);
+  const ayarAyAd69=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  function ayarTr69(an=Date.now()){
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date(an)).map(x=>[x.type,x.value]));
+    return {y:+p.year,m:+p.month-1,d:+p.day,h:+p.hour};
+  }
+  function ayarVardiya69(y,m,d){
+    const n=Math.round((Date.UTC(y,m,d)-ayarReferans69)/ayarGunMs69);
+    return ((n%3)+3)%3+1;
+  }
+  function ayarNobet69(an=Date.now()){
+    const t=ayarTr69(an);
+    return ayarVardiya69(t.y,t.m,t.d-(t.h<9?1:0));
+  }
+  function ayarTakvimHtml69(y,m,t=ayarTr69()){
+    const ilk=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;
+    const son=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    let html=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(k=>'<div class="a69-dow">'+k+'</div>').join('');
+    for(let i=0;i<ilk;i++)html+='<div aria-hidden="true"></div>';
+    for(let d=1;d<=son;d++){
+      const v=ayarVardiya69(y,m,d), bugun=t.y===y&&t.m===m&&t.d===d;
+      html+='<div class="a69-day a69-v'+v+(bugun?' a69-active':'')+'" aria-label="'+d+' '+ayarAyAd69[m]+' '+y+', '+v+'. Vardiya; nöbet 09.00’da başlar"'+(bugun?' aria-current="date"':'')+'><strong>'+d+'</strong><span>'+v+'. Vardiya</span></div>';
+    }
+    return html;
+  }
+  function ayarTakvimCiz69(){
+    if(ayarMod69!=='takvim'||!ayarAktif69())return;
+    const t=ayarTr69(), n=ayarNobet69();
+    const uyari=!uyum56?'<p class="a69-note">Aktif vardiya doğrulanamadı veya takvimle uyuşmuyor; bu ekran planlanan nöbetleri gösterir.</p>':'';
+    ayarGovde69.innerHTML='<div class="a69-calbar"><button type="button" id="ayarOnceki69" aria-label="Önceki ay">‹</button><b>'+ayarAyAd69[ayarAy69]+' '+ayarYil69+'</b><button type="button" id="ayarSonraki69" aria-label="Sonraki ay">›</button></div>'+
+      '<button type="button" class="a69-today" id="ayarBugun69">Bugüne dön</button>'+
+      '<div class="a69-duty"><strong>Şu an takvime göre: '+n+'. Vardiya</strong><br>Nöbet değişimi her gün saat 09.00</div>'+
+      '<div class="a69-grid">'+ayarTakvimHtml69(ayarYil69,ayarAy69,t)+'</div>'+
+      '<div class="a69-legend"><span class="a69-v1">1. Vardiya</span><span class="a69-v2">2. Vardiya</span><span class="a69-v3">3. Vardiya</span></div>'+
+      '<p class="a69-note">Her renk, o gün 09.00’da başlayıp ertesi gün 09.00’da biten nöbeti gösterir. Çerçeveli gün bugündür.</p>'+uyari;
+    const ayDegistir=(delta)=>{
+      const date=new Date(Date.UTC(ayarYil69,ayarAy69+delta,1));
+      if(date.getUTCFullYear()<1900||date.getUTCFullYear()>2200)return;
+      ayarYil69=date.getUTCFullYear();ayarAy69=date.getUTCMonth();ayarTakvimCiz69();
+    };
+    $('ayarOnceki69').disabled=ayarYil69===1900&&ayarAy69===0;
+    $('ayarSonraki69').disabled=ayarYil69===2200&&ayarAy69===11;
+    $('ayarOnceki69').onclick=()=>ayDegistir(-1);$('ayarSonraki69').onclick=()=>ayDegistir(1);
+    $('ayarBugun69').onclick=()=>{const a=ayarTr69();ayarYil69=a.y;ayarAy69=a.m;ayarTakvimCiz69()};
+  }
+  $('ayarTakvim69').onclick=()=>{
+    if(!ayarAc69('Vardiya Takvimi','takvim'))return;
+    const a=ayarTr69();ayarYil69=a.y;ayarAy69=a.m;ayarTakvimCiz69();
+  };
+  let ayarTakvimDakika69='';
+  setInterval(()=>{
+    if(!ayarPanel69.open||ayarMod69!=='takvim')return;
+    if(!ayarAktif69()){ayarKapat69();return;}
+    const a=ayarTr69(), k=[a.y,a.m,a.d,a.h].join(':');
+    if(k!==ayarTakvimDakika69){ayarTakvimDakika69=k;ayarTakvimCiz69();}
+  },30000);
+
+  // Yalnızca mevcut cihazın aktif kaydı kullanılır; eski önbellek anahtarı yeterli değildir.
+  async function ayarCihazBilgi69(){
+    const P=window.Capacitor?.Plugins?.PushNotifications;
+    if(P){
+      let izin='Bilinmiyor';
+      try{
+        const p=await Promise.race([P.checkPermissions(),new Promise(r=>setTimeout(()=>r({}),3500))]);
+        izin=p.receive==='granted'?'Açık':p.receive==='denied'?'Kapalı':p.receive==='prompt'||p.receive==='prompt-with-rationale'?'İzin bekleniyor':'Bilinmiyor';
+      }catch(_){}
+      const veri=cihazKayitHazir&&typeof token==='string'&&token?{fcm_token:token}:{};
+      return {tur:'Android uygulaması',platform:'android',izin,yerel:!!veri.fcm_token,veri};
+    }
+    if(webApple()&&webStandalone()){
+      const p=window.Notification?.permission;
+      const izin=p==='granted'?'Açık':p==='denied'?'Kapalı':p==='default'?'İzin bekleniyor':'Desteklenmiyor';
+      let sub=null;
+      try{if(webReg)sub=await Promise.race([webReg.pushManager.getSubscription(),new Promise(r=>setTimeout(()=>r(null),3500))]);}catch(_){}
+      const s=sub?.toJSON();
+      const veri=s?.endpoint&&s.keys?.auth&&s.keys?.p256dh?{subscription:s}:{};
+      return {tur:'iPhone ana ekran uygulaması',platform:'iphone',izin,yerel:!!veri.subscription,veri};
+    }
+    return {tur:webApple()?'iPhone tarayıcı':/Android/i.test(navigator.userAgent)?'Android tarayıcı':'Web tarayıcı',platform:'web',izin:'Bu ortamda kullanılamıyor',yerel:false,veri:{}};
+  }
+  async function ayarCihazServis69(islem,c,kim){
+    const t=oku('icapOturumDepo',null)?.access_token;
+    if(!t||!yetkili||cikisAliyor||kim!==icapKimlik())throw Error('Kişisel oturum doğrulanamadı.');
+    const {data,error}=await sb.functions.invoke('ivts-cihaz-kontrol',{body:{islem,platform:c.platform,...c.veri,token:t}});
+    if(error||!data?.ok){
+      let m='Cihaz kontrol sunucusuna ulaşılamadı. Tekrar deneyin.';
+      try{const b=await error.context.json();if(typeof b.hata==='string')m=b.hata.slice(0,200);}catch(_){}
+      throw Error(m);
+    }
+    return data;
+  }
+  function ayarDurumCiz69(c,sunucu,mesaj){
+    const dogru=sunucu?.ok===true, kayit=sunucu?.kayit===true;
+    const r=[
+      ['Uygulama sürümü',ayarSurum69,''],
+      ['Cihaz / ortam',c.tur,''],
+      ['Ağ bağlantısı',navigator.onLine?'Ağa bağlı':'Çevrimdışı',navigator.onLine?'ok':'warn'],
+      ['Vaka sunucusu (son durum)',bagli?'Bağlı':'Bağlantı yok',bagli?'ok':'warn'],
+      ['Kişisel oturum',dogru?'Sunucuda doğrulandı':'Doğrulanamadı',dogru?'ok':'warn'],
+      ['Bildirim izni',c.izin,c.izin==='Açık'?'ok':'warn'],
+      ['Bu cihazın bildirim kaydı',c.platform==='web'?'Desteklenmiyor':!c.yerel?'Kayıt bekleniyor':dogru?(kayit?'Hesabınızla eşleşti':'Eşleşme yok'):'Doğrulanamadı',kayit?'ok':'warn'],
+      ['Son vaka güncellemesi',sonAlis||'Henüz yok',''],
+      ['Kontrol zamanı',dogru&&Number.isFinite(Date.parse(sunucu.an))?new Date(sunucu.an).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'—','']
+    ];
+    ayarGovde69.innerHTML='<dl class="a69-status">'+r.map(([k,v,renk])=>'<div><dt>'+esc(k)+'</dt><dd class="'+(renk?'a69-'+renk:'')+'">'+esc(v)+'</dd></div>').join('')+'</dl>'+
+      (mesaj?'<p class="a69-note" role="status">'+esc(mesaj)+'</p>':'')+
+      '<p class="a69-note">Bildirim kaydı, teslimat veya ses garantisi değildir. Bildirim Testi ile kilit ekranını kontrol edebilirsiniz.</p><button type="button" class="a69-refresh" id="ayarCihazYenile69">Yenile</button>';
+    $('ayarCihazYenile69').onclick=ayarDurumOku69;
+  }
+  async function ayarDurumOku69(){
+    const s=++ayarSira69, kim=icapKimlik();
+    const devam=()=>s===ayarSira69&&ayarPanel69.open&&ayarMod69==='cihaz'&&ayarAktif69()&&kim===icapKimlik();
+    if(!devam())return;
+    ayarGovde69.textContent='Bu cihaz kontrol ediliyor…';
+    try{
+      const c=await ayarCihazBilgi69();
+      if(!devam())return;
+      try{const d=await ayarCihazServis69('durum',c,kim);if(devam())ayarDurumCiz69(c,d,'');}
+      catch(e){if(devam())ayarDurumCiz69(c,null,e.message);}
+    }catch(_){if(devam())ayarGovde69.textContent='Cihaz bilgisi alınamadı. Kapatıp yeniden deneyin.';}
+  }
+  $('ayarCihaz69').onclick=()=>{if(ayarAc69('Cihaz Durumu','cihaz'))ayarDurumOku69();};
+  ayarTestBtn69.onclick=async()=>{
+    if(!ayarAktif69()||ayarTestMesgul69)return;
+    const s=++ayarTestSira69, kim=icapKimlik();
+    const devam=()=>s===ayarTestSira69&&yetkili&&!cikisAliyor&&kim===icapKimlik();
+    ayarTestMesgul69=true;ayarTestBtn69.disabled=true;
+    ayarTestYazi69.textContent='Bu cihazın bildirim kaydı kontrol ediliyor…';
+    try{
+      const c=await ayarCihazBilgi69();
+      if(!devam()||!ayarAktif69())return;
+      if(c.platform==='web')throw Error('Android uygulamasından veya iPhone ana ekran uygulamasından deneyin.');
+      if(c.izin!=='Açık')throw Error('Bildirim izni açık olmalıdır. Telefon ayarlarını kontrol edin.');
+      if(!c.yerel)throw Error('Bu cihaz bildirimlere henüz kaydedilmemiş. Uygulamayı yeniden açın veya iPhone bildirimlerini etkinleştirin.');
+      ayarTestYazi69.textContent='Test yalnızca bu cihaza gönderilecek. Ekranınızı kilitleyebilirsiniz; sunucu 5 saniye bekleyecek.';
+      const d=await ayarCihazServis69('test',c,kim);
+      if(devam())ayarTestYazi69.textContent=d.kabul?'Test bildirim servisine iletildi. Telefonunuzun bildirim ekranını kontrol edin.':'Gönderim doğrulanamadı.';
+    }catch(e){if(devam())ayarTestYazi69.textContent=e.message||'Test gönderilemedi.';}
+    finally{if(devam()){ayarTestMesgul69=false;ayarTestBtn69.disabled=false;}else if(s===ayarTestSira69){ayarTestMesgul69=false;ayarTestBtn69.disabled=false;}}
+  };
+
+
   // Ortak hesapla kişisel denetimi atlamaya izin verme.
   $('girisIst').closest('details')?.setAttribute('hidden','');
   $('girisIst').disabled=true;
@@ -1234,8 +1472,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.8</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.8</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.0.9</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.0.9</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
