@@ -1231,7 +1231,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.1';
+  const ayarSurum69='6.1.2';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1515,28 +1515,36 @@
     #ayarPanel69 .a611-metrics div{padding:10px;border:1px solid #dce5ef;border-radius:10px;text-align:center;background:#f6f9fc}
     #ayarPanel69 .a611-metrics b{display:block;font-size:19px;color:#173e5c}
     #ayarPanel69 .a611-metrics small{font-size:12px;color:#536578}
-    #ayarPanel69 .a611-form label{font-size:13px;color:#536578;font-weight:650;margin:11px 0 0}
-    #ayarPanel69 .a611-form input,#ayarPanel69 .a611-form select{background:white;color:#172737;border:1px solid #cbd5e1;padding:11px;font-size:16px;width:100%;min-width:0}
-    #ayarPanel69 .a611-form button,#ayarPanel69 .a611-action{min-height:44px;width:100%;border:1px solid #d4e0eb;border-radius:9px;font:750 14px system-ui;color:#173e5c;background:#edf3f8;margin-top:12px;cursor:pointer}
-    #ayarPanel69 .a611-form button{background:#173e5c;color:#fff;border-color:#173e5c}
-    #ayarPanel69 .a611-result{border-radius:11px;background:#e9f6ef;color:#15563f;padding:12px;line-height:1.5;font-size:14px;margin-top:12px;overflow-wrap:anywhere}
-    #ayarPanel69 .a611-result:empty{display:none}
-    #ayarPanel69 .a611-result b{font-size:18px}
-    #ayarPanel69 .a611-result.a611-error{background:#fff1ed;color:#8c3017}
-    #ayarPanel69 .a611-checkhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 8px;border-bottom:1px solid #dce5eb}
-    #ayarPanel69 .a611-checkhead strong{font-size:14px}
-    #ayarPanel69 .a611-checkhead small{font-size:12px;color:#526477;white-space:nowrap}
-    #ayarPanel69 .a611-check{display:flex;align-items:flex-start;gap:10px;padding:9px 1px;border-bottom:1px solid #e3e9f0;margin:0;font-size:14px;line-height:1.4;color:#273746;cursor:pointer}
-    #ayarPanel69 .a611-check input{width:21px;height:21px;flex:none;accent-color:#176e50;margin:0;padding:0}
-    #ayarPanel69 .a611-check input:checked+span{color:#176e50}
-    #ayarPanel69 .a611-clear{background:#fff;border:1px solid #d4dde8;border-radius:8px;padding:7px 10px;font:650 12px system-ui;color:#536578;margin:9px 0 0;min-height:36px;cursor:pointer}
+    #ayarPanel69 .a612-intro{background:#f1f5f9;border:1px solid #dbe5ee;border-radius:12px;padding:12px;margin:0 0 11px;color:#24394c;font-size:13px;line-height:1.5}
+    #ayarPanel69 .a612-intro b{display:block;font-size:15px;color:#183e5c;margin-bottom:4px}
+    #ayarPanel69 .a612-warning{padding:11px 12px;background:#fff4d9;border:1px solid #e6c16e;border-radius:10px;color:#70500b;font-size:13px;line-height:1.5;margin:9px 0}
+    #ayarPanel69 .a612-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+    #ayarPanel69 .a612-menu button{min-width:0;min-height:51px;box-sizing:border-box;white-space:normal;line-height:1.25;padding:8px 5px;border-radius:10px;border:1px solid #d3dee8;background:#f6f8fb;color:#20384c;font:750 13px system-ui;cursor:pointer;border-left:4px solid var(--a612-tone)}
+    #ayarPanel69 .a612-menu button[aria-pressed="true"]{background:var(--a612-tone);border-color:var(--a612-tone);color:white}
+    #ayarPanel69 .a612-title{margin:8px 0 11px;color:#20384c;font-size:17px;line-height:1.3}
+    #ayarPanel69 .a612-entry{display:grid;grid-template-columns:52px minmax(0,1fr);gap:11px;align-items:start;border:1px solid #dce4ec;border-radius:12px;background:#fff;padding:11px;margin:0 0 8px;box-sizing:border-box}
+    #ayarPanel69 .a612-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;padding:4px 2px;border:1px solid #0003;border-radius:9px;font-size:16px;font-weight:850;text-align:center;box-sizing:border-box;line-height:1.12}
+    #ayarPanel69 .a612-chip small{display:block;font-size:9px;font-weight:750;line-height:1.15;margin-top:3px}
+    #ayarPanel69 .a612-ghs{background:white;color:#9d2026;border:2px solid #bd2534;font-size:12px}
+    #ayarPanel69 .a612-entry h4{font-size:14px;line-height:1.35;margin:0 0 4px;color:#172737;font-weight:800;overflow-wrap:anywhere}
+    #ayarPanel69 .a612-entry p{font-size:13px;line-height:1.5;margin:5px 0 0;color:#34475c;overflow-wrap:anywhere}
+    #ayarPanel69 .a612-entry .a612-symbol{font-size:12px;color:#536578;margin-top:3px}
+    #ayarPanel69 .a612-entry .a612-care{color:#75431a;border-top:1px solid #e7edf1;padding-top:5px;margin-top:7px}
+    #ayarPanel69 .a612-textcard{border:1px solid #dce4ec;border-radius:12px;background:#f8fafc;padding:12px;margin:0 0 9px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+    #ayarPanel69 .a612-textcard h4{font-size:14px;margin:0 0 5px;color:#20384c}
+    #ayarPanel69 .a612-textcard p{margin:5px 0;color:#34475c}
+    #ayarPanel69 .a612-source{display:block;color:#194a77;background:#f0f5fa;border:1px solid #d5e1ed;border-radius:9px;padding:10px 11px;margin:7px 0;line-height:1.4;font-size:13px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+    #ayarPanel69 .a612-plate{display:grid;width:min(100%,210px);margin:9px auto;border:3px solid #242424;border-radius:4px;background:#f8a53b;color:#171717;text-align:center;font-size:14px;font-weight:850}
+    #ayarPanel69 .a612-plate span{padding:11px 5px}
+    #ayarPanel69 .a612-plate span+span{border-top:3px solid #242424}
+    #ayarPanel69 .a612-empty{padding:22px 12px;text-align:center;background:#f8fafc;border:1px dashed #d4dee8;border-radius:12px;color:#536578;font-size:14px}
   `;
   document.head.appendChild(asistanStil611);
   const asistanAraclar611=[
     ['telefon','Önemli Telefonlar','Acil ve kurumsal numaralar','a69-green','<path d="M6 3h4l2 5-3 2c1.6 3 3 4.5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 3-2Z"/>'],
     ['sure','Müdahale Süreleri','İstasyondan çıkış – olay yerine varış','a611-red','<circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 3V2m0 7v4l3 2M18 6l2-2"/>'],
-    ['hesap','İtfaiyecilik Hesaplamaları','Su, depo hacmi ve birim dönüşümleri','a611-purple','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/>'],
-    ['kontrol','Kontrol Listeleri','Nöbet ve görev hatırlatmaları','a69-orange','<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 3-4m-5 8 2 2 3-4m2-3h2m-2 6h2"/>']
+    ['hesap','Müdahale Teknik Bilgiler','Tehlikeli maddeler, yangın ve söndürme','a611-purple','<path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2Zm0 0v15M5 8h4m-4 4h4m6-4h4m-4 4h4"/>'],
+    ['kontrol','Kontrol Listeleri','Henüz liste eklenmedi','a69-orange','<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 3-4m-5 8 2 2 3-4m2-3h2m-2 6h2"/>']
   ];
   for(const [id,baslik,alt,renk,ikon] of asistanAraclar611){
     const b=document.createElement('button');
@@ -1607,118 +1615,95 @@
   }
   $('asistan611-sure').onclick=()=>{if(ayarAc69('Müdahale Süreleri','sure'))sureOku611()};
 
-  // Basit geometrik/matematiksel araçlar; taktik, pompa ayarı veya güvenlik onayı değildir.
-  const hesapList611={
-    dik:{ad:'Dikdörtgen depo hacmi',alan:[['Uzunluk (m)','2'],['Genişlik (m)','1,5'],['Yükseklik (m)','1']],not:'İç ölçülere göre tam geometrik hacim.'},
-    sil:{ad:'Silindirik depo hacmi',alan:[['İç çap (m)','1,5'],['Silindir uzunluğu / yüksekliği (m)','2']],not:'Düz uçlu tam silindir, iç ölçüler esas alınır.'},
-    dol:{ad:'Depo dolum süresi',alan:[['Doldurulacak miktar (litre)','3000'],['Ölçülen sabit debi (L/dk)','250']],not:'Sabit ölçülmüş giriş debisi ve kayıpsız dolum varsayımı.'},
-    lt:{ad:'Litre → metreküp',alan:[['Hacim (litre)','1000']],not:'1 m³ = 1.000 L.'},
-    m3:{ad:'Metreküp → litre',alan:[['Hacim (m³)','1']],not:'1 m³ = 1.000 L.'},
-    deb:{ad:'Debi birim dönüşümü',alan:[['Debi (L/dk)','250']],not:'L/dk, L/sn ve m³/saat arasında matematiksel dönüşüm.'}
-  };
-  function hesapSayi611(x){
-    const s=String(x??'').trim();
-    if(!/^\d+(?:[.,]\d{1,6})?$/.test(s))return null;
-    const n=Number(s.replace(',','.'));
-    return Number.isFinite(n)&&n>0&&n<=1000000000?n:null;
-  }
-  const hesapFmt611=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:4});
-  function hesapSonuc611(t,a){
-    if(!hesapList611[t]||a.length!==hesapList611[t].alan.length||a.some(n=>n===null||!Number.isFinite(n)||n<=0))return null;
-    if(t==='dik'||t==='sil'){
-      const m=t==='dik'?a[0]*a[1]*a[2]:Math.PI*(a[0]/2)**2*a[1];
-      if(!Number.isFinite(m)||m>1e12)return null;
-      return '<b>'+hesapFmt611(m*1000)+' L</b><br>'+hesapFmt611(m)+' m³ · Geometrik tam hacim';
-    }
-    if(t==='dol'){
-      const dk=a[0]/a[1];
-      if(!Number.isFinite(dk)||dk>1e9)return null;
-      const tam=Math.round(dk*60),h=Math.floor(tam/3600),m=Math.floor(tam%3600/60),sn=tam%60;
-      return '<b>'+hesapFmt611(dk)+' dakika</b><br>'+hesapFmt611(h)+' sa '+m+' dk '+sn+' sn · Teorik dolum süresi';
-    }
-    if(t==='lt')return '<b>'+hesapFmt611(a[0]/1000)+' m³</b><br>'+hesapFmt611(a[0])+' L';
-    if(t==='m3')return '<b>'+hesapFmt611(a[0]*1000)+' L</b><br>'+hesapFmt611(a[0])+' m³';
-    if(t==='deb')return '<b>'+hesapFmt611(a[0]/60)+' L/sn</b><br>'+hesapFmt611(a[0]*.06)+' m³/saat';
-    return null;
-  }
-  function hesapCiz611(t='dik'){
-    if(!asistanDevam611('hesap'))return;
-    if(!hesapList611[t])t='dik';
-    const d=hesapList611[t];
-    ayarGovde69.innerHTML='<div class="a611-form"><label for="hesapTur611">Hesaplama türü</label><select id="hesapTur611">'+Object.entries(hesapList611).map(([k,v])=>'<option value="'+k+'"'+(k===t?' selected':'')+'>'+esc(v.ad)+'</option>').join('')+'</select>'+
-      '<form id="hesapForm611">'+d.alan.map(([ad,ip],i)=>'<label for="hesapGirdi611-'+i+'">'+esc(ad)+'</label><input type="text" inputmode="decimal" autocomplete="off" id="hesapGirdi611-'+i+'" placeholder="'+esc(ip)+'" required>').join('')+
-      '<button type="submit">Hesapla</button></form><div class="a611-result" id="hesapSon611" role="status"></div></div>'+
-      '<p class="a69-note">'+esc(d.not)+' Bu araç matematiksel tahmin içindir; müdahale planı, pompa ayarı veya güvenlik onayı değildir. Gerçek değerleri ekipman ölçümleriyle doğrulayın.</p>';
-    $('hesapTur611').onchange=e=>hesapCiz611(e.target.value);
-    $('hesapForm611').onsubmit=e=>{
-      e.preventDefault();if(!asistanDevam611('hesap'))return;
-      const a=d.alan.map((_,i)=>hesapSayi611($('hesapGirdi611-'+i).value));
-      const sonuc=hesapSonuc611(t,a),out=$('hesapSon611');
-      out.classList.toggle('a611-error',!sonuc);
-      if(sonuc)out.innerHTML=sonuc;else out.textContent='Geçerli, sıfırdan büyük ölçüler giriniz. Virgül veya nokta kullanabilirsiniz.';
-    };
-  }
-  $('asistan611-hesap').onclick=()=>{if(ayarAc69('İtfaiyecilik Hesaplamaları','hesap'))hesapCiz611()};
-
-  // Kişisel hatırlatmalar, resmi denetim kayıtları veya araç çalışabilirlik onayı değildir.
-  const kontrolList611=[
-    ['devir','Nöbet teslimi',['Vaka ve araç durum kayıtlarını gözden geçir','Vardiya görev dağılımını gözden geçir','Devir teslim notlarını kontrol et','Bildirilen eksik ve arızaları teslim notuna işle']],
-    ['arac','Araç ve malzeme takibi',['Araçlara ait mevcut kontrol kayıtlarını gözden geçir','Malzeme / zimmet listesini kontrol et','Yakıt ve bakım kayıtlarını gözden geçir','Eksik veya arızalı malzemeyi ilgili sorumluya bildir']],
-    ['gorev','Görev sonrası',['Vaka durum ve zaman kayıtlarını kontrol et','Gerekli olay yeri raporunu kontrol et','Kullanılan malzeme kayıtlarını gözden geçir','Eksik, arıza veya bakım ihtiyacını ilgili kayda bildir']],
-    ['istasyon','İstasyon düzeni',['İstasyon devir notlarını gözden geçir','Ortak kullanım ve garaj düzenini kontrol et','İletişim cihazlarına ait günlük kontrol kaydını gözden geçir']]
+  // 6.1.2 — Yerel, salt okunur eğitim rehberi. Renkli kutular etiket örneği değil, metinli sınıf özetidir.
+  const teknikAdr612=[
+    ['1','Patlayıcı maddeler ve nesneler','Turuncu; patlayan bomba (1.1–1.3), bölüm numarası (1.4–1.6).','#f4a34c','#252525','Patlama ve kütle patlaması riski alt bölüme göre değişir.','Mesafe ve güvenlik bölgesi maddeye özel rehber ve komuta tarafından belirlenir; doğrudan müdahale varsayılmaz.'],
+    ['2.1','Alevlenebilir gazlar','Kırmızı; alev; alt numara 2.','#bf2c39','#fff','Yangın, gaz bulutu ve basınçlı kap tehlikesi.','Kaçak kesilmeden gaz alevini söndürme kararı verilmez. Basınçlı kap/yangın için özel rehber gerekir.'],
+    ['2.2','Alevlenmeyen, zehirli olmayan gazlar','Yeşil; gaz tüpü; alt numara 2.','#187447','#fff','Boğulma, basınç ve bazı gazlarda aşırı soğuk tehlikesi.','Kapalı alan ve oksijen yetersizliği riskini değerlendir; maddenin GBF ve acil durum rehberi esas alınır.'],
+    ['2.3','Zehirli gazlar','Beyaz; kafatası ve çapraz kemikler; alt numara 2.','#f6f7f8','#20242a','Solunum yoluyla ağır zehirlenme tehlikesi.','Ölçüm, uzman KBRN desteği ve uygun solunum/kimyasal koruma olmadan müdahale edilmez.'],
+    ['3','Alevlenebilir sıvılar','Kırmızı; alev; alt numara 3.','#bf2c39','#fff','Yanıcı buhar, parlama ve sıvı yayılması riski.','Uygunluğu doğrulanmış B sınıfı söndürücüler değerlendirilir. Köpük seçimi sıvıya özgüdür; basınçlı düz su jeti sıvıyı yayabilir.'],
+    ['4.1','Alevlenebilir katılar ve kendiliğinden tepkimeye giren maddeler','Kırmızı-beyaz dikey çizgiler; alev; alt numara 4.','repeating-linear-gradient(90deg,#b72a34 0 8px,#fff 8px 16px)','#172737','Alevlenme, tepkime veya polimerleşme tehlikesi.','Alt tür ve madde doğrulanmadan su, köpük veya KKT seçilmez.'],
+    ['4.2','Kendiliğinden yanmaya yatkın maddeler','Üst beyaz, alt kırmızı; alev; alt numara 4.','linear-gradient(#fff 50%,#ba3137 50%)','#172737','Hava ile temas veya kendiliğinden ısınma riski.','Maddeye özgü söndürücü ve yeniden tutuşma önlemleri GBF/rehberden doğrulanır.'],
+    ['4.3','Su ile temasında alevlenebilir gaz çıkaran maddeler','Mavi; alev; alt numara 4.','#1c71bd','#fff','Su ile tehlikeli tepkime ve alevlenebilir gaz çıkışı.','Maddeye su veya su bazlı köpük uygulama; uygun özel ajan yalnız uzman rehberi ile seçilir.'],
+    ['5.1','Oksitleyici maddeler','Sarı; daire üzerinde alev; alt numara 5.1.','#f6c643','#241d06','Yanmayı şiddetlendirebilir; kendisi yanıcı olmayabilir.','Söndürücü ve çevredeki maddelerle uyumluluk GBF üzerinden doğrulanır.'],
+    ['5.2','Organik peroksitler','Üst kırmızı, alt sarı; alev; alt numara 5.2.','linear-gradient(#d94146 50%,#f6cf48 50%)','#172737','Isı ile bozunma, yangın ve patlama riski.','Isı ve bozunma tehlikeleri için uzman değerlendirmesi; sınıf numarası tek başına ajan seçtirmez.'],
+    ['6.1','Zehirli maddeler','Beyaz; kafatası ve çapraz kemikler; alt numara 6.','#f6f7f8','#20242a','Soluma, yutma veya cilt temasıyla zehirlenme.','Maruziyet, kirlenme ve dekontaminasyon için uzman desteği; uygun koruma ve GBF şarttır.'],
+    ['6.2','Bulaşıcı maddeler','Beyaz; biyolojik tehlike simgesi; alt numara 6.','#f6f7f8','#20242a','Enfeksiyon ve biyolojik kirlenme riski.','Biyolojik risk protokolleri ve yetkili sağlık birimiyle koordinasyon gerekir.'],
+    ['7','Radyoaktif maddeler','Beyaz veya sarı-beyaz; radyasyon simgesi (7A/7B/7C); bölünebilir madde etiketi farklıdır.','linear-gradient(#f6cf48 50%,#fff 50%)','#172737','İyonlaştırıcı radyasyon ve olası radyoaktif kirlenme.','Radyasyon ölçümü, uzman ekip, maruziyet ve kirlenme kontrolü; özel acil durum planı uygulanır.'],
+    ['8','Aşındırıcı maddeler','Üst beyaz, alt siyah; el ve metal üzerine dökülen sıvı; alt numara 8.','#333d48','#fff','Kimyasal yanık, malzeme hasarı ve olası tepkime.','Temastan korun; suyla seyreltme veya nötralizasyonu maddeye özgü prosedür olmadan uygulama.'],
+    ['9','Çeşitli tehlikeli maddeler ve nesneler','Üst siyah-beyaz dikey çizgiler; alt beyaz, alt numara 9. Model 9A batarya ambalajlarında batarya simgesi taşır.','#e9edf1','#172737','Tehlike maddeye göre değişir; bataryalar dahil çeşitli riskler.','Batarya yangınlarında kimya ve sistem tipini doğrula; lityum iyon batarya, yanan lityum metaliyle aynı değildir. Özel rehber gerekir.']
   ];
-  const kontrolKey611='ivts611-kontrol';
-  let kontrolBellek611=null,kontrolEkranGun611='',kontrolEkranKim611='';
-  function kontrolGun611(an=Date.now()){
-    const t=ayarTr69(an);return new Date(Date.UTC(t.y,t.m,t.d-(t.h<9?1:0))).toISOString().slice(0,10);
+  const teknikGhs612=[
+    ['GHS01','Patlayıcı özellik','Patlayan bomba','Patlama veya şiddetli tepki tehlikesi.'],
+    ['GHS02','Alevlenebilirlik','Alev','Yanıcılık ve bazı kendiliğinden tepkime/ısınma tehlikeleri.'],
+    ['GHS03','Oksitleyici','Daire üzerinde alev','Yangını başlatabilir veya şiddetlendirebilir.'],
+    ['GHS04','Basınç altındaki gaz','Gaz tüpü','Basınç ve gazın türüne bağlı ek tehlikeler.'],
+    ['GHS05','Aşındırıcı','El ve metal üzerine dökülen sıvı','Ciddi cilt/göz hasarı veya metallere aşındırıcı etki.'],
+    ['GHS06','Akut toksisite','Kafatası ve çapraz kemikler','Kısa süreli maruziyette ağır veya ölümcül zehirlenme.'],
+    ['GHS07','Zararlı / tahriş edici','Ünlem','Tahriş, zararlı etki ve bazı diğer sağlık tehlikeleri.'],
+    ['GHS08','Ciddi sağlık tehlikesi','Göğsünde yıldız bulunan insan silueti','Örneğin kanserojenlik, solunum hassasiyeti veya organ hasarı.'],
+    ['GHS09','Sucul çevre için tehlike','Ölü ağaç ve balık','Sucul çevreye zarar; kirli suyun çevreye yayılması riski.']
+  ];
+  const teknikYangin612=[
+    ['A','Katı madde yangınları','#22724f','Odun, kâğıt, tekstil gibi kor oluşturabilen maddeler.','Su (soğutma), A uyumlu köpük veya A dereceli ABC KKT.','Elektrik enerjisi veya suyla tepkime tehlikesi varsa bu genel öneri geçerli değildir.'],
+    ['B','Sıvı / sıvılaşabilen katı yangınları','#b52e39','Benzin, yağlar, boya ve bazı çözücüler.','Maddeye uygun B dereceli köpük, KKT veya uygun küçük yangınlarda CO₂.','Düz su jeti yanıcı sıvıyı yayabilir. Özel sıvılar uygun köpük ve özel prosedür gerektirir.'],
+    ['C','Gaz yangınları','#1969a0','Alevlenebilir gazlar.','Gaz beslemesinin güvenli şekilde kesilmesi esastır. Uygun C dereceli KKT yalnızca koşullar doğrulanarak değerlendirilir.','Kaçak durdurulamıyorsa gaz alevini söndürme; patlayıcı gaz birikimi riski vardır.'],
+    ['D','Yanıcı metal yangınları','#746441','Magnezyum, sodyum ve diğer bazı yanıcı metaller.','Yanan metale özel D sınıfı kuru toz.','Genel ABC/BC KKT, su, köpük ve CO₂ güvenli varsayılmaz; metal türü doğrulanmalıdır.'],
+    ['F','Pişirme yağı ve katı yağ yangınları','#963b21','Fritözlerde ve pişirme ekipmanlarında kızgın yağ.','F dereceli ıslak kimyasal söndürücü.','Su uygulanmaz; kızgın yağın şiddetle sıçramasına neden olabilir.']
+  ];
+  const teknikAjan612=[
+    ['Su','Soğutma','Genel A sınıfı yangınlarda kullanılır. Su ile tepkime veren maddeler, kızgın pişirme yağı, enerjili elektrik donanımı ve yanıcı metal yangınları için genel çözüm değildir.'],
+    ['Köpük','Yüzey örtme / buhar çıkışını azaltma','A/B uygunluk etiketine ve sıvının türüne göre seçilir. Su ile karışan polar çözücüler için ilgili sıvıyla uyumluluğu doğrulanmış köpük gerekir. Su ile tehlikeli tepkime veren maddede su bazlı köpük kullanılmaz.'],
+    ['KKT (kuru kimyevi toz)','Alev reaksiyonunu kesme','ABC ve BC tozları, cihazın sınıf derecesine uygun yangınlarda kullanılır; soğutma sınırlıdır ve yeniden tutuşma mümkündür. D sınıfı metal tozu ayrı bir üründür.'],
+    ['CO₂ (karbondioksit)','Alev çevresindeki oksijen oranını azaltma','Uygun B sınıfı küçük yangınlarda ve elektrik donanımına uygun dereceli söndürücülerde değerlendirilir. Kapalı alanlarda boğulma ve yeniden tutuşma riski vardır.'],
+    ['D sınıfı özel kuru toz','Metal türüne özel söndürme','Yanan metal için üretici tarafından onaylanmış uygun özel toz kullanılır; standart KKT ile eş anlamlı değildir.'],
+    ['Islak kimyasal','Soğutma ve yağ yüzeyinde örtü oluşturma','F sınıfı pişirme yağı yangınları için F dereceli ürünler kullanılır.']
+  ];
+  const teknikMenu612=[
+    ['adr','ADR Sınıfları','#9e2635'],['ghs','Kimyasal İşaretler','#8a4e13'],['yangin','Yangın Sınıfları','#22634d'],['ajan','Söndürücü Türleri','#245c91']
+  ];
+  const teknikLink612=(ad,url)=>'<a class="a612-source" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(ad)+' ↗</a>';
+  const teknikUyari612='<div class="a612-warning"><b>Önemli:</b> Bu bölüm eğitim ve hatırlatma amaçlıdır; olay yeri müdahale emri değildir. Tehlikeli maddede yalnız sınıfa veya etikete bakarak söndürücü seçilmez. UN numarası, ürünün Güvenlik Bilgi Formu (GBF/SDS, bölüm 5), güncel acil müdahale rehberi ve olay yeri komutasının kararı esas alınır. Madde tanımlanamıyorsa güvenli mesafe, alan izolasyonu ve uzman destek önceliklidir.</div>';
+  function teknikGovde612(t){
+    if(t==='adr')return '<h4 class="a612-title">ADR · Tehlikeli madde taşıma sınıfları</h4><p class="a69-note">Renkli kutular sınıfı özetler; resmî elmas etiketin yerine geçmez. Bir madde birden fazla tehlike etiketi taşıyabilir.</p>'+
+      teknikAdr612.map(([no,ad,isaret,bg,fg,risk,uyari])=>'<article class="a612-entry"><div class="a612-chip" style="background:'+bg+';color:'+fg+'"><span style="background:#ffffffdf;color:#172737;padding:2px 4px;border-radius:3px">'+esc(no)+'</span><small style="background:#ffffffdf;color:#172737;padding:2px 3px;border-radius:3px">SINIF</small></div><div><h4>'+esc(ad)+'</h4><p class="a612-symbol"><b>Etiket:</b> '+esc(isaret)+'</p><p><b>Risk:</b> '+esc(risk)+'</p><p class="a612-care"><b>Müdahale:</b> '+esc(uyari)+'</p></div></article>').join('')+
+      '<div class="a612-textcard"><h4>Turuncu tehlike levhası</h4><div class="a612-plate" aria-label="Örnek levha şeması"><span>Tehlike tanımlama no.</span><span>UN madde no.</span></div><p>Numaralı levhada üst bölüm tehlike tanımlama numarasını, alt bölüm dört haneli UN numarasını gösterir. Bazı turuncu levhalar numarasızdır.</p><p><b>X öneki:</b> Maddenin suyla tehlikeli tepkimeye girdiğini belirtir; su yalnız uzman onayıyla kullanılabilir.</p><p>UN numarası ile ilgili acil müdahale rehberi bulunur. Tek başına güvenli müdahale yöntemi belirlemez.</p></div>'+
+      teknikLink612('ADR 2025 · Türkçe Cilt I (sınıflandırma)','https://uhdgm.uab.gov.tr/media/uhdgm/vyzpejz0/adr-2025-cilt-i-vurgulu.pdf')+
+      teknikLink612('ADR 2025 · Türkçe Cilt II (resmî etiket örnekleri, 5.2 ve 5.3)','https://uhdgm.uab.gov.tr/media/uhdgm/wqxnz5yy/adr-2025-cilt-ii-vurgulu-687a4805aea3c.pdf')+
+      teknikLink612('ERG 2024 · UN numarasına göre acil müdahale rehberi','https://www.phmsa.dot.gov/training/hazmat/erg/emergency-response-guidebook-erg');
+    if(t==='ghs')return '<h4 class="a612-title">GHS / SEA · Kimyasal tehlike işaretleri</h4><div class="a612-textcard">Kırmızı çerçeveli, beyaz zeminli elmas içinde siyah semboller kullanılır. Aşağıdaki GHS kodları rehber referansıdır; gerçek etikette basılı olmak zorunda değildir. Bir ürün birden fazla işaret taşıyabilir. İşaretler ADR taşıma sınıflarıyla aynı değildir.</div>'+
+      teknikGhs612.map(([no,ad,simge,risk])=>'<article class="a612-entry"><div class="a612-chip a612-ghs">'+esc(no)+'</div><div><h4>'+esc(ad)+'</h4><p class="a612-symbol"><b>Sembol:</b> '+esc(simge)+'</p><p>'+esc(risk)+'</p></div></article>').join('')+
+      teknikLink612('UNECE · Resmî GHS tehlike piktogramları','https://unece.org/transport/dangerous-goods/ghs-pictograms')+
+      '<div class="a612-textcard"><h4>GBF (Güvenlik Bilgi Formu)</h4><p>Bölüm 2: tehlike tanımları ve etiket bilgileri. Bölüm 5: uygun/uygun olmayan söndürücüler, özel tehlikeler ve itfaiyeciler için koruma. Bölüm 6: kazara yayılma önlemleri. Bölüm 14: taşıma bilgileri.</p></div>';
+    if(t==='yangin')return '<h4 class="a612-title">Yangın sınıfları · A, B, C, D, F</h4>'+
+      teknikYangin612.map(([no,ad,renk,ornek,ajan,uyari])=>'<article class="a612-entry"><div class="a612-chip" style="background:'+renk+';color:#fff">'+esc(no)+'<small>SINIF</small></div><div><h4>'+esc(ad)+'</h4><p>'+esc(ornek)+'</p><p><b>Genel söndürücü seçimi:</b> '+esc(ajan)+'</p><p class="a612-care"><b>Dikkat:</b> '+esc(uyari)+'</p></div></article>').join('')+
+      '<div class="a612-textcard"><h4>Elektrik kaynaklı yangınlar</h4><p>TS EN 2 yaklaşımında elektrik ayrı bir yangın sınıfı değildir. Önce enerji güvenli biçimde kesilir ve gerilimsizlik doğrulanır. Enerji kesilemediyse standart su/köpük uygulanmaz; yalnız donanıma ve koşullara uygun, yetkili ekipçe onaylanan söndürme yöntemi değerlendirilir. Enerji kesildikten sonra yanan malzemeye uygun sınıf esas alınır.</p></div>'+
+      teknikLink612('İtfaiye teknik kaynağı · Söndürücü türleri (Avon Fire & Rescue)','https://www.avonfire.gov.uk/safety/businesses/fire-safety-guidance/fire-extinguishers/');
+    return '<h4 class="a612-title">Söndürme maddeleri ve kullanım özellikleri</h4>'+
+      teknikAjan612.map(([ad,etki,bilgi])=>'<article class="a612-textcard"><h4>'+esc(ad)+'</h4><p><b>Temel etkisi:</b> '+esc(etki)+'</p><p>'+esc(bilgi)+'</p></article>').join('')+
+      '<div class="a612-warning">Ekipmanın sınıf derecesi, üretici talimatı ve maddenin güncel GBF bilgisi doğrulanmadan ajan uygulanmaz. Kapalı alan, basınçlı kap, tehlikeli kimyasal ve bataryalar özel değerlendirme gerektirir.</div>'+
+      teknikLink612('İtfaiye teknik kaynağı · Yangına uygun söndürücü','https://www.merseyfire.gov.uk/safety-advice/business-fire-safety/i-am-a-business-owner-or-employee/business-fire-safety-advice-and-guidance/firefighting-equipment/')+
+      teknikLink612('ERG 2024 · Tehlikeli madde ilk müdahale rehberi','https://www.phmsa.dot.gov/training/hazmat/erg/emergency-response-guidebook-erg');
   }
-  function kontrolYerel611(){
-    const kim=icapKimlik(),gun=kontrolGun611(),uygun=v=>v&&v.kim===kim&&v.gun===gun&&v.isaretler&&typeof v.isaretler==='object';
-    let v=oku(kontrolKey611,null);if(uygun(kontrolBellek611))v=kontrolBellek611;
-    const isaretler={};
-    if(uygun(v))for(const [id,,liste] of kontrolList611)for(let i=0;i<liste.length;i++){
-      const k=id+'-'+i;if(v.isaretler[k]===true)isaretler[k]=true;
-    }
-    return {kim,gun,isaretler};
-  }
-  function kontrolYaz611(v){
-    if(!asistanDevam611('kontrol')||v.kim!==icapKimlik()||v.gun!==kontrolGun611())return false;
-    kontrolBellek611=v;
-    try{localStorage.setItem(kontrolKey611,JSON.stringify(v));return true;}catch(_){return false;}
-  }
-  function kontrolCiz611(mesaj=''){
-    if(!asistanDevam611('kontrol'))return;
-    const v=kontrolYerel611();kontrolEkranGun611=v.gun;kontrolEkranKim611=v.kim;
-    const guven='<p class="a69-note" style="margin:0 0 12px">Kişisel hatırlatma listesi · Bu cihazda tutulur, 09.00 nöbet değişiminde yeni liste başlar. Resmî THSC, araç güvenlik ve ekipman kontrol kayıtlarının yerine geçmez.</p>';
-    ayarGovde69.innerHTML=guven+kontrolList611.map(([id,ad,liste])=>{
-      const n=liste.filter((_,i)=>v.isaretler[id+'-'+i]).length;
-      return '<div class="a611-card"><div class="a611-checkhead"><strong>'+esc(ad)+'</strong><small id="kontrolAdet611-'+id+'">'+n+' / '+liste.length+'</small></div>'+
-        liste.map((k,i)=>'<label class="a611-check"><input type="checkbox" data-kontrol611="'+id+'-'+i+'"'+(v.isaretler[id+'-'+i]?' checked':'')+'><span>'+esc(k)+'</span></label>').join('')+
-        '<button type="button" class="a611-clear" data-sifir611="'+id+'">Listeyi sıfırla</button></div>';
-    }).join('')+'<p class="a69-note" id="kontrolNot611" role="status">'+esc(mesaj)+'</p>';
-    for(const cb of ayarGovde69.querySelectorAll('[data-kontrol611]'))cb.onchange=()=>{
-      if(!asistanDevam611('kontrol'))return;
-      if(kontrolEkranGun611!==kontrolGun611()||kontrolEkranKim611!==icapKimlik()){kontrolCiz611('Yeni nöbet listesi açıldı.');return;}
-      const cur=kontrolYerel611(),k=cb.dataset.kontrol611;
-      if(cb.checked)cur.isaretler[k]=true;else delete cur.isaretler[k];
-      const ok=kontrolYaz611(cur);
-      const [id,,liste]=kontrolList611.find(x=>k.startsWith(x[0]+'-'));
-      $('kontrolAdet611-'+id).textContent=liste.filter((_,i)=>cur.isaretler[id+'-'+i]).length+' / '+liste.length;
-      $('kontrolNot611').textContent=ok?'': 'Cihaz depolaması kullanılamıyor; işaretler yalnız bu oturumda tutulur.';
+  function teknikCiz612(){
+    if(!asistanDevam611('hesap'))return;
+    ayarGovde69.innerHTML='<div class="a612-intro"><b>Müdahale başvuru rehberi</b>Tehlike işaretlerini, yangın sınıflarını ve söndürücülerin temel kullanım alanlarını inceleyin.</div>'+teknikUyari612+
+      '<div class="a612-menu" aria-label="Teknik bilgi bölümleri">'+teknikMenu612.map(([id,ad,renk])=>'<button type="button" id="teknik612-'+id+'" style="--a612-tone:'+renk+'" aria-controls="teknikGovde612" aria-pressed="false">'+esc(ad)+'</button>').join('')+'</div><div id="teknikGovde612"></div>';
+    const sec=t=>{
+      if(!asistanDevam611('hesap')||!teknikMenu612.some(([id])=>id===t))return;
+      for(const [id] of teknikMenu612)$('teknik612-'+id).setAttribute('aria-pressed',String(id===t));
+      $('teknikGovde612').innerHTML=teknikGovde612(t);
     };
-    for(const b of ayarGovde69.querySelectorAll('[data-sifir611]'))b.onclick=()=>{
-      if(!asistanDevam611('kontrol')||!confirm('Yalnız bu hatırlatma listesinin işaretleri kaldırılsın mı?'))return;
-      const cur=kontrolYerel611();
-      for(const k of Object.keys(cur.isaretler))if(k.startsWith(b.dataset.sifir611+'-'))delete cur.isaretler[k];
-      const ok=kontrolYaz611(cur);kontrolCiz611(ok?'Liste sıfırlandı.':'Yalnız bu oturumdaki liste sıfırlandı.');
-    };
+    for(const [id] of teknikMenu612)$('teknik612-'+id).onclick=()=>sec(id);
+    sec('adr');ayarGovde69.scrollTop=0;
   }
-  $('asistan611-kontrol').onclick=()=>{if(ayarAc69('Kontrol Listeleri','kontrol'))kontrolCiz611()};
-  function kontrolDevir611(){
-    if(asistanDevam611('kontrol')&&(kontrolEkranGun611!==kontrolGun611()||kontrolEkranKim611!==icapKimlik()))kontrolCiz611('Yeni nöbet listesi açıldı.');
-  }
-  setInterval(kontrolDevir611,30000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kontrolDevir611()});
+  $('asistan611-hesap').onclick=()=>{if(ayarAc69('Müdahale Teknik Bilgiler','hesap'))teknikCiz612()};
+  // Kullanıcının istediği boş alan: eski şablonlar, işaretleme ve nöbet sıfırlama mekanizması kaldırıldı.
+  $('asistan611-kontrol').onclick=()=>{
+    if(!ayarAc69('Kontrol Listeleri','kontrol'))return;
+    ayarGovde69.innerHTML='<div class="a612-empty">Henüz kontrol listesi eklenmedi.</div>';
+    ayarGovde69.scrollTop=0;
+  };
 
 
   // Ortak hesapla kişisel denetimi atlamaya izin verme.
@@ -1728,8 +1713,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.1</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.1</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.2</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.2</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
