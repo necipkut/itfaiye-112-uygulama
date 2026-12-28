@@ -608,7 +608,7 @@
   $('icapCerceve').addEventListener('load', () => { setTimeout(() => { if (!icapSesVar) tani('4 sn: icap sayfası HİÇ mesaj göndermedi'); }, 4000); tani('iframe yüklendi' + (icapOturum ? '' : ', gönderilecek oturum YOK')); icapOturumuGonder(); if (icapOturum) icapOturumTekrar(); if (icapBaglam) icapBaglamiGonder(); });
   document.querySelector('#anaSekme').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-ana]');
-    if (b) anaSekme(b.dataset.ana);
+    if (b) { if(b.dataset.ana==='icap')icapBaglam=null; anaSekme(b.dataset.ana); }
   });
 
   document.querySelector('main').addEventListener('click', (e) => {
@@ -1058,6 +1058,15 @@
     const d=e.data||{};
     if(e.source===$('raporCerceve').contentWindow && d.tip==='vaka-oturum-tamam') clearInterval(raporTekrar);
     if(e.source!==$('icapCerceve').contentWindow) return;
+    // Yalnız mevcut, yetkili Vaka ekranının sunucudan okuduğu vaka numaraları.
+    // İhbarcı/telefon/adres/açıklama İcap ekranına aktarılmaz.
+    if(d.tip==='ivts620-vaka-iste'){
+      if(!yetkili||!icapKimlik()||d.kim!==icapKimlik()||$('icapEkran').hidden||typeof d.istek!=='string'||d.istek.length>64)return;
+      const ids=bagli?[...new Set(sunucu.filter(v=>!v.salt_okunur68&&!v.sadece_baslik&&!operasyonBitti(v)&&/^\d{1,20}$/.test(String(v.id))).map(v=>String(v.id)))]:[];
+      const onerilen=icapBaglam&&ids.includes(String(icapBaglam.vakaId))?String(icapBaglam.vakaId):null;
+      e.source.postMessage({tip:'ivts620-vaka-cevap',istek:d.istek,kim:d.kim,ids,onerilen},ICAP_ORIGIN);
+      return;
+    }
     if(d.tip==='icap-rapor-kontrol60') {
       if(yetkili && icapKimlik()) e.source.postMessage({tip:'icap-rapor-kabiliyet60',...raporNative60(),https63:true},ICAP_ORIGIN);
       return;
@@ -1074,7 +1083,7 @@
   let cikisAliyor = false;
   async function tamCikis(icapaBildir = true) {
     if(cikisAliyor) return;
-    cikisAliyor = true; ayarTemizle69(); raporLinkKapat63(); yetkili=false; temiz56();
+    cikisAliyor = true; icapBaglam=null; ayarTemizle69(); raporLinkKapat63(); yetkili=false; temiz56();
     clearTimeout(izZaman); izKapat(); izSahip=false;
     await Promise.race([izYaz(true),new Promise(r=>setTimeout(r,1200))]);
     clearTimeout(tekrar); clearInterval(icapTekrar);
@@ -1306,7 +1315,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.9';
+  const ayarSurum69='6.2.0';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1899,8 +1908,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.9</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.9</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.0</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.0</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
