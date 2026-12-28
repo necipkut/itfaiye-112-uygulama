@@ -137,7 +137,13 @@
     #vakaSayac617 .v617-acik{background:linear-gradient(135deg,#b4232e,#871622)}
     #vakaSayac617 .v617-kapali{background:linear-gradient(135deg,#137b55,#075339)}
     #vakaSayac617 strong{font-size:25px;font-variant-numeric:tabular-nums;line-height:1}
-    #acik .v617-vardiya{display:block;margin-top:8px;font:700 13px/1.3 system-ui;color:inherit}
+    #acik .v55-top{display:grid;grid-template-columns:minmax(0,1fr) fit-content(44%);align-items:start;gap:8px}
+    #acik .v55-title{min-width:0;overflow-wrap:anywhere}
+    #acik .v618-durum{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:7px;text-align:right}
+    #acik .v617-vardiya{display:block;margin:0;font:700 13px/1.3 system-ui;color:inherit;max-width:100%;overflow-wrap:anywhere}
+    #acik .v618-durum .v55-state{margin:0;max-width:100%;font-size:clamp(11px,3.6vw,14px);line-height:1.2;overflow-wrap:anywhere}
+    #acik .v618-gorevnot{margin:8px 0 0;background:#ffffff1c;border:1px solid #ffffff47;border-radius:10px;padding:7px 9px;box-sizing:border-box;font-size:14px;font-weight:700;line-height:1.3;color:inherit;overflow-wrap:anywhere}
+    @media(max-width:359px){#acik .v55 h3{font-size:19px}#acik .v618-durum .v55-state{padding:4px 6px}}
     @media(max-width:350px){#vakaSayac617 .v617-sayac{padding:8px;font-size:12px}}
   `;
   document.head.appendChild(vakaStil617);
@@ -416,9 +422,9 @@
     return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
       <h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
       ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div>
-      <span class="v55-state">${durum}</span></div>
+      <div class="v618-durum">${vardiyaHtml}<span class="v55-state">${durum}</span></div></div>
       <div class="v55-meta"><span><small>VAKA NO</small><b>#${id}</b></span>
-      <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>${vardiyaHtml}`;
+      <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
   }
 
   // Sistem Log ile aynı Türkiye saati, farklı bir zaman alanına geri düşülmez.
@@ -486,7 +492,7 @@
     return `<article class="kart ${tamamlandi?'bitti':''}">
       <div class="v55">
         ${vakaBaslik55(v,id,durum)}
-        ${gorevAtanmadi?'<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>':''}
+        ${gorevAtanmadi?'<div class="v618-gorevnot">Görev atanmadı · Araç çıkışı yok</div>':''}
       </div>
       <div class="govde">
         ${bolum('dosya','VAKA BİLGİLERİ',sat('Olay Türü',esc(olayTur615(v.tur,v.tanim))))}
@@ -522,7 +528,7 @@
       <div class="v55">
         ${vakaBaslik55(v, id, silindi ? 'Vaka Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev tamamlandı' : 'Açık Vaka')}
         ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel Veriler Nöbet Bitişi Saat 09:00\'da Temizlenir':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
-        ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
+        ${gorevAtanmadi ? '<div class="v618-gorevnot">Görev atanmadı · Araç çıkışı yok</div>' : ''}
       </div>
       <div class="govde">
         ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(olayTur615(v.tur,v.tanim))) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
@@ -1291,7 +1297,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.7';
+  const ayarSurum69='6.1.8';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1884,8 +1890,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.7</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.7</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.8</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.8</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
