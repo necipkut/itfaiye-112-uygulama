@@ -132,7 +132,7 @@
   // 6.1.7 — Vaka özeti yalnızca Vakalar bölümünde; mevcut üst menülerin altında yapışkan.
   const vakaStil617=document.createElement('style');
   vakaStil617.textContent=`
-    #vakaSayac617{position:sticky;top:var(--v617-ust,calc(var(--hdr,68px) + var(--ana-sekme-yukseklik,76px)));z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px 0 10px;background:var(--bg);margin:0 auto 4px;max-width:680px}
+    #vakaSayac617{position:sticky;top:var(--v617-ust,calc(var(--hdr,68px) + var(--ana-sekme-yukseklik,76px)));z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 10px;background:var(--bg);margin:-6px auto 4px;max-width:680px}
     #vakaSayac617 .v617-sayac{display:flex;align-items:center;justify-content:space-between;gap:5px;border-radius:12px;padding:10px 12px;min-height:50px;box-sizing:border-box;color:white;box-shadow:0 2px 6px #16304725;font:700 13px/1.2 system-ui}
     #vakaSayac617 .v617-acik{background:linear-gradient(135deg,#b4232e,#871622)}
     #vakaSayac617 .v617-kapali{background:linear-gradient(135deg,#137b55,#075339)}
