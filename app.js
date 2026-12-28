@@ -168,7 +168,7 @@
       grid-area:1/1;align-self:center;margin:0;padding-left:13px;
     }
     #acik .v55 .v619-kind{
-      grid-area:2/1;border-radius:0 22px 22px 0;justify-content:center;
+      grid-area:2/1;border-radius:0 10px 10px 0;justify-content:center;
     }
     #acik .v55 .v617-vardiya,
     #acik .v55 .v618-durum .v55-state{
