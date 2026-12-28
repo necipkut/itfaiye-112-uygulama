@@ -410,6 +410,22 @@
 
   // Yalnız istirahatteki vardiya için, gerçek operasyon durumu korunur.
   // Bu kartın işlem, navigasyon, arama, çağrı veya rapor düğmesi yoktur.
+  function olayNorm615(x) {
+    return String(x??'').trim().toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/\s*[-–—]\s*/g,'-').replace(/\s*\/\s*/g,'/').replace(/\s+/g,' ');
+  }
+  const olayEtiket615 = new Map(["Yangın","Ev Yangını","Bina Yangını","Bina / Çatı Yangını","Çatı Yangını","İşyeri Yangını","İş Yeri Yangını","Araç Yangını","Anız Yangını","Ot Yangını","Anız / Ot Yangını","Arazi/ot yangını","Arazi Yangını","Orman Yangını","Trafik Kazası","Sıkışmalı Kaza","Trafik Kazası (Sıkışmalı)","Trafik Kazası (Kurtarma)","Sıkışmasız Kaza","Kurtarma","Hayvan Kurtarma","İnsan Kurtarma","Asansörde Mahsur Kalma","Su Baskını","Sel","Doğal Afet","Teknik Yardım","Mahsur Kalma","Diğer","İtfaiye Görevi","Şikayet","Şikâyet","Medikal","(MED 1) Medikal","(MED 2) Medikal","(MED 3) Medikal","Medikal Olay","Sağlık","Kaza","Arama Kurtarma","Arama / Kurtarma","İtfaiye","Araç Kurtarma","Önlem","Tedbir","Su Tahliyesi","Su Taşkını","Baca Yangını","Çöp Yangını","Elektrik Yangını","Kömürlük Yangını","Patlama","İntihar Girişimi","Tehlikeli Madde","Gaz Kaçağı","Asansör Kurtarma","Afet","Deprem","Sel Baskını","Asansörde Kurtarma","Tıbbi Yardım","Yardım","Yangın İhbarı","Kurtarma İhbarı","İhbar","Belirtilmemiş","Arazi / Ot Yangını","Hayvan Kurtarma — Çatı / Ağaç"].map(s=>[olayNorm615(s),s]));
+  const olayCift615 = new Map([["Yangın - Ev","Ev Yangını"],["Yangın - Bina","Bina Yangını"],["Yangın - Bina / Çatı","Bina / Çatı Yangını"],["Yangın - Çatı","Çatı Yangını"],["Yangın - İşyeri","İşyeri Yangını"],["Yangın - İş Yeri","İş Yeri Yangını"],["Yangın - Araç","Araç Yangını"],["Yangın - Anız","Anız Yangını"],["Yangın - Ot","Ot Yangını"],["Yangın - Anız / Ot","Anız / Ot Yangını"],["Yangın - Arazi / Ot","Arazi / Ot Yangını"],["Yangın - Arazi","Arazi Yangını"],["Yangın - Orman","Orman Yangını"],["Yangın - Baca","Baca Yangını"],["Yangın - Çöp","Çöp Yangını"],["Yangın - Elektrik","Elektrik Yangını"],["Yangın - Kömürlük","Kömürlük Yangını"],["Yangın - Ev Yangını","Ev Yangını"],["Yangın - Araç Yangını","Araç Yangını"],["Yangın - Orman Yangını","Orman Yangını"],["Yangın - Baca Yangını","Baca Yangını"],["Trafik Kazası - Sıkışmalı","Trafik Kazası (Sıkışmalı)"],["Trafik Kazası - Sıkışmalı Kaza","Trafik Kazası (Sıkışmalı)"],["Trafik Kazası - Sıkışmasız","Sıkışmasız Kaza"],["Trafik Kazası - Sıkışmasız Kaza","Sıkışmasız Kaza"],["Hayvan Kurtarma - Çatı / Ağaç","Hayvan Kurtarma — Çatı / Ağaç"],["Kurtarma - Asansör","Asansörde Mahsur Kalma"],["Kurtarma - Hayvan","Hayvan Kurtarma"],["Kurtarma - İnsan","İnsan Kurtarma"]].map(([s,v])=>[olayNorm615(s),v]));
+  function olayBos615(x) {return ['','-','—','belirtilmemis','belirtilmedi','tanimsiz','null'].includes(olayNorm615(x));}
+  function olayTanim615(tanim) {
+    const t=String(tanim??'').trim().replace(/[-–—]+$/,'').trim(), n=olayNorm615(t);
+    const tam=olayCift615.get(n)||olayEtiket615.get(n);
+    return tam&&!olayBos615(tam)?tam:'';
+  }
+  function olayTur615(tur,tanim) {
+    if(!olayBos615(tur)) return olayEtiket615.get(olayNorm615(tur))||String(tur).trim();
+    return olayTanim615(tanim)||'Belirtilmemiş';
+  }
+
   function kartOzet68(v) {
     const id=esc(v.id);
     const kapali=vakaKapali(v);
@@ -430,7 +446,7 @@
         ${gorevAtanmadi?'<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>':''}
       </div>
       <div class="govde">
-        ${bolum('dosya','VAKA BİLGİLERİ',sat('Olay Türü',esc(v.tur||'Belirtilmemiş')))}
+        ${bolum('dosya','VAKA BİLGİLERİ',sat('Olay Türü',esc(olayTur615(v.tur,v.tanim))))}
         <div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri istirahatteki vardiyalara KVKK güvenliği gereği gösterilmez.</p></div></div>
         ${bolum('saat','ZAMAN',sat('Vaka Alınma Zamanı',esc(vakaAlinma60(v.vaka_alinma_zamani))))}
         ${bolum('arac','OPERASYON',gorevAtanmadi?'<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>':araclar+(v.icap_cagri?sat('İcap çağrısı',esc(kisa(v.icap_cagri))):''))}
@@ -466,7 +482,7 @@
         ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
       </div>
       <div class="govde">
-        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(v.tur)) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
+        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(olayTur615(v.tur,v.tanim))) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
         ${kapali
           ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri KVKK güvenliği gereği kapatılmıştır.</p></div></div>'
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
@@ -1231,7 +1247,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.4';
+  const ayarSurum69='6.1.5';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1824,8 +1840,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.4</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.4</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.5</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.5</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
