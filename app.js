@@ -137,13 +137,21 @@
     #vakaSayac617 .v617-acik{background:linear-gradient(135deg,#b4232e,#871622)}
     #vakaSayac617 .v617-kapali{background:linear-gradient(135deg,#475569,#334155)}
     #vakaSayac617 strong{font-size:25px;font-variant-numeric:tabular-nums;line-height:1}
-    #acik .v55-top{display:grid;grid-template-columns:minmax(0,1fr) fit-content(44%);align-items:start;gap:8px}
+    /* 6.1.9: yalnız vaka başlığı — büyüyebilen tek oval, sağda vardiya ve durum. */
+    #acik .v55-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,clamp(90px,32%,108px));align-items:start;gap:8px}
     #acik .v55-title{min-width:0;overflow-wrap:anywhere}
-    #acik .v618-durum{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:7px;text-align:right}
-    #acik .v617-vardiya{display:block;margin:0;font:700 13px/1.3 system-ui;color:inherit;max-width:100%;overflow-wrap:anywhere}
-    #acik .v618-durum .v55-state{margin:0;max-width:100%;font-size:clamp(11px,3.6vw,14px);line-height:1.2;overflow-wrap:anywhere}
+    #acik .v55-title>small{font-size:15px;font-weight:650;line-height:1.2;text-decoration:none;letter-spacing:0;margin-bottom:8px;white-space:normal}
+    #acik .v55 .v619-kind{display:flex;flex-direction:column;align-items:flex-start;gap:3px;box-sizing:border-box;min-width:0;width:100%;min-height:62px;padding:8px 11px;background:#ffffff1c;border:1px solid #ffffff65;border-radius:26px;color:inherit;white-space:normal;overflow-wrap:anywhere;word-break:normal;overflow:visible}
+    #acik .v55 .v619-kind h3{margin:0;font-size:20px;line-height:1.18;color:inherit;font-weight:800;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+    #acik .v55 .v619-kind .v55-sub{display:block;margin:0;padding:0;background:none;border:0;border-radius:0;font-size:17px;line-height:1.22;font-weight:700;color:inherit;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+    #acik .v618-durum{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:center}
+    #acik .v617-vardiya{display:block;margin:0;box-sizing:border-box;padding:6px 8px;background:transparent;border:1px solid #ffffff78;border-radius:999px;font:700 13px/1.25 system-ui;color:inherit;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+    #acik .v618-durum .v55-state{display:grid;grid-template-columns:9px minmax(0,1fr);align-items:center;gap:5px;margin:0;box-sizing:border-box;padding:7px 7px;min-height:46px;max-width:100%;background:transparent;border:1px solid #ffffff78;border-radius:999px;font-size:clamp(12px,3.6vw,14px);line-height:1.18;text-align:center;white-space:normal;overflow-wrap:anywhere}
+    #acik .v618-durum .v55-state:before{display:block;margin:0;width:9px;height:9px;justify-self:center}
+    #acik .bitti .v618-durum .v55-state:before{background:#53efbb;box-shadow:0 0 6px #53efbb90,0 0 0 3px #53efbb25}
+    #acik .v618-durum .v619-state-label{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
     #acik .v618-gorevnot{margin:8px 0 0;background:#ffffff1c;border:1px solid #ffffff47;border-radius:10px;padding:7px 9px;box-sizing:border-box;font-size:14px;font-weight:700;line-height:1.3;color:inherit;overflow-wrap:anywhere}
-    @media(max-width:359px){#acik .v55 h3{font-size:19px}#acik .v618-durum .v55-state{padding:4px 6px}}
+    @media(max-width:359px){#acik .v55 h3{font-size:19px}#acik .v55 .v619-kind{padding:8px}#acik .v55 .v619-kind h3{font-size:18px}#acik .v55 .v619-kind .v55-sub{font-size:16px}#acik .v55-title>small{font-size:14px}#acik .v618-durum .v55-state{padding:7px 6px;gap:4px}}
     @media(max-width:350px){#vakaSayac617 .v617-sayac{padding:8px;font-size:12px}}
   `;
   document.head.appendChild(vakaStil617);
@@ -419,10 +427,11 @@
     const vardiya = [1,2,3].includes(v.vaka_vardiya617)?v.vaka_vardiya617:null;
     const vardiyaHtml = '<div class="v617-vardiya" title="Vakanın sisteme ilk kaydedildiği nöbet"'+(vardiya?' data-v="'+vardiya+'"':'')+'>'+(vardiya?vardiya+'. Vardiya':'Vardiya doğrulanamadı')+'</div>';
     const zaman = String(v.cagri_zamani || '').trim().replace(/(\d)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/, '$1 · $2');
+    const durumHtml = durum === 'Vaka Kapatıldı' ? 'Vaka<br>Kapatıldı' : esc(durum);
     return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
-      <h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
-      ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div>
-      <div class="v618-durum">${vardiyaHtml}<span class="v55-state">${durum}</span></div></div>
+      <div class="v619-kind"><h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
+      ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div></div>
+      <div class="v618-durum">${vardiyaHtml}<span class="v55-state"><span class="v619-state-label">${durumHtml}</span></span></div></div>
       <div class="v55-meta"><span><small>VAKA NO</small><b>#${id}</b></span>
       <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
   }
@@ -1297,7 +1306,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.8';
+  const ayarSurum69='6.1.9';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1890,8 +1899,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.8</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.8</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.9</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.9</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
