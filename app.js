@@ -129,6 +129,46 @@
     #acik .ad.tamam .ozetSaat68{background:#dcfce7;color:#14532d}
   `;
   document.head.appendChild(kompaktStil);
+  // 6.1.7 — Vaka özeti yalnızca Vakalar bölümünde; mevcut üst menülerin altında yapışkan.
+  const vakaStil617=document.createElement('style');
+  vakaStil617.textContent=`
+    #vakaSayac617{position:sticky;top:var(--v617-ust,calc(var(--hdr,68px) + var(--ana-sekme-yukseklik,76px)));z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px 0 10px;background:var(--bg);margin:0 auto 4px;max-width:680px}
+    #vakaSayac617 .v617-sayac{display:flex;align-items:center;justify-content:space-between;gap:5px;border-radius:12px;padding:10px 12px;min-height:50px;box-sizing:border-box;color:white;box-shadow:0 2px 6px #16304725;font:700 13px/1.2 system-ui}
+    #vakaSayac617 .v617-acik{background:linear-gradient(135deg,#b4232e,#871622)}
+    #vakaSayac617 .v617-kapali{background:linear-gradient(135deg,#137b55,#075339)}
+    #vakaSayac617 strong{font-size:25px;font-variant-numeric:tabular-nums;line-height:1}
+    #acik .v617-vardiya{display:block;margin-top:8px;font:700 13px/1.3 system-ui;color:inherit}
+    @media(max-width:350px){#vakaSayac617 .v617-sayac{padding:8px;font-size:12px}}
+  `;
+  document.head.appendChild(vakaStil617);
+  function vakaUst617(){
+    const h=document.querySelector('#uygulama > header')||document.querySelector('header'), a=$('anaSekme');
+    if(h&&a&&h.offsetHeight&&a.offsetHeight)
+      document.documentElement.style.setProperty('--v617-ust',(h.getBoundingClientRect().height+a.getBoundingClientRect().height)+'px');
+  }
+  if(typeof ResizeObserver==='function'){
+    const o=new ResizeObserver(vakaUst617);
+    for(const e of [document.querySelector('#uygulama > header')||document.querySelector('header'),$('anaSekme')])if(e)o.observe(e);
+  }
+  window.addEventListener('resize',vakaUst617);
+  function vakaSayac617(liste,gecerli){
+    let panel=$('vakaSayac617');
+    if(!panel){
+      panel=document.createElement('div');panel.id='vakaSayac617';
+      panel.setAttribute('aria-label','Listelenen vakaların operasyon durumu');
+      panel.innerHTML='<div class="v617-sayac v617-acik"><span>Açık Vakalar</span><strong id="vakaAcik617">—</strong></div><div class="v617-sayac v617-kapali"><span>Kapatılan Vakalar</span><strong id="vakaKapali617">—</strong></div>';
+      $('acik').before(panel);
+    }
+    const gizli=liste.filter(v=>v.sadece_baslik).length;
+    const o=ozet617;
+    const ek= gecerli && (!gizli || (o&&Number.isSafeInteger(o.acik)&&Number.isSafeInteger(o.kapali)&&o.acik>=0&&o.kapali>=0&&o.acik+o.kapali===gizli));
+    const gorunen=liste.filter(v=>!v.sadece_baslik);
+    const kapali=gorunen.filter(operasyonBitti).length;
+    const acik=gorunen.length-kapali;
+    $('vakaAcik617').textContent=ek?String(acik+(gizli?o.acik:0)):'—';
+    $('vakaKapali617').textContent=ek?String(kapali+(gizli?o.kapali:0)):'—';
+    vakaUst617();
+  }
 
   // KVKK: açık vakaların kişisel bilgileri yalnızca çalışan sayfanın belleğinde
   // tutulur. Eski önbellekteki kopyaları da ilk açılışta temizle.
@@ -235,9 +275,10 @@
     ciz();
   }
 
-  let sira56=0,bitis56=0,alarm56=0,sahip56='',filo56=[],uyum56=true;
+  let sira56=0,bitis56=0,alarm56=0,sahip56='',filo56=[],uyum56=true,ozet617=null;
   function temiz56(){
-    ++sira56; clearTimeout(alarm56); bitis56=0; sahip56=''; sunucu=[]; sonCizim='';
+    ++sira56; clearTimeout(alarm56); bitis56=0; sahip56=''; sunucu=[]; sonCizim=''; ozet617=null;
+    if($('vakaSayac617'))vakaSayac617([],false);
     if($('acik'))$('acik').replaceChildren();
     if($('raporPerde')){ $('raporPerde').hidden=true; $('raporCerceve').src='about:blank'; $('raporDis').removeAttribute('href'); }
     clearInterval(raporTekrar);
@@ -274,7 +315,7 @@
       }
       if(icapBaglam&&x.kartlar.some(v=>v.salt_okunur68&&String(v.id)===String(icapBaglam.vakaId)))icapBaglam=null;
       sahip56=kim;bitis56=bas+Math.min(x.ttl,45000);filo56=x.dolu;uyum56=x.uyum===true;
-      sunucu=x.kartlar.map(kapaliTemizle);bagli=true;sonAlis=saat();yaz('sonAlis',sonAlis);
+      sunucu=x.kartlar.map(kapaliTemizle);ozet617=x.ozet617||null;bagli=true;sonAlis=saat();yaz('sonAlis',sonAlis);
       clearTimeout(alarm56);
       alarm56=setTimeout(()=>{dusur56();yenile();},Math.max(0,bitis56-Date.now()));
       ciz();
@@ -369,13 +410,15 @@
       return ad.split(' ').map(k => /^(AFAD|UMKE|KBRN|LPG|CNG|NG112|CO|CO2|H2S|TIR|İHA|DSİ|AKUT|OGM|GES|OSB)$/.test(k)
         ? k : k.slice(0,1) + k.slice(1).toLocaleLowerCase('tr-TR')).join(' ');
     };
+    const vardiya = [1,2,3].includes(v.vaka_vardiya617)?v.vaka_vardiya617:null;
+    const vardiyaHtml = '<div class="v617-vardiya" title="Vakanın sisteme ilk kaydedildiği nöbet"'+(vardiya?' data-v="'+vardiya+'"':'')+'>'+(vardiya?vardiya+'. Vardiya':'Vardiya doğrulanamadı')+'</div>';
     const zaman = String(v.cagri_zamani || '').trim().replace(/(\d)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/, '$1 · $2');
     return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
       <h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
       ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div>
       <span class="v55-state">${durum}</span></div>
       <div class="v55-meta"><span><small>VAKA NO</small><b>#${id}</b></span>
-      <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
+      <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>${vardiyaHtml}`;
   }
 
   // Sistem Log ile aynı Türkiye saati, farklı bir zaman alanına geri düşülmez.
@@ -432,7 +475,7 @@
     const tamamlandi=operasyonBitti(v);
     const silindi=!!(v.kvkk_kapandi_at||v.gorev_atanmadi_at);
     const gorevAtanmadi=!!v.gorev_atanmadi_at;
-    const durum=silindi?'Kapatıldı':kapali?'Veri kilitlendi':tamamlandi?'Görev tamamlandı':'Açık Vaka';
+    const durum=silindi?'Vaka Kapatıldı':kapali?'Veri kilitlendi':tamamlandi?'Görev tamamlandı':'Açık Vaka';
     const adim=([k,ad])=>{
       const t=asamaSaat(v,k);
       return `<li class="ad ${t?'tamam':''}"><i>${t?ik('tik'):''}</i><span>${ad}</span><span class="ozetSaat68">${t?esc(kisa(t)):'—'}</span></li>`;
@@ -477,7 +520,7 @@
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
     return `<article class="kart ${tamamlandi ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="v55">
-        ${vakaBaslik55(v, id, silindi ? 'Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev tamamlandı' : 'Açık Vaka')}
+        ${vakaBaslik55(v, id, silindi ? 'Vaka Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev tamamlandı' : 'Açık Vaka')}
         ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel Veriler Nöbet Bitişi Saat 09:00\'da Temizlenir':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
         ${gorevAtanmadi ? '<div style="font-weight:700;font-size:14px;margin:4px 0 8px">Görev atanmadı · Araç çıkışı yok</div>' : ''}
       </div>
@@ -502,6 +545,7 @@
 
   function ciz() {
     const l = vakalar();
+    vakaSayac617(l,!!sahip56&&sahip56===icapKimlik()&&Date.now()<bitis56);
     const uyari = [];
     if(!uyum56)uyari.push(['k','Nöbet takvimi ve aktif vardiya uyuşmuyor. Santrale bildirin.']);
     if (!bagli) uyari.push(['k', `Sunucuya ulaşılamıyor. Yeni vaka GELMEYEBİLİR. Son güncelleme: ${sonAlis || 'yok'}`]);
@@ -1247,7 +1291,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.1.6';
+  const ayarSurum69='6.1.7';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1840,8 +1884,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.6</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.6</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.1.7</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.1.7</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
