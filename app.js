@@ -153,6 +153,11 @@
     #acik .v618-gorevnot{margin:8px 0 0;background:#ffffff1c;border:1px solid #ffffff47;border-radius:10px;padding:7px 9px;box-sizing:border-box;font-size:14px;font-weight:700;line-height:1.3;color:inherit;overflow-wrap:anywhere}
     @media(max-width:359px){#acik .v55 h3{font-size:19px}#acik .v55 .v619-kind{padding:8px}#acik .v55 .v619-kind h3{font-size:18px}#acik .v55 .v619-kind .v55-sub{font-size:16px}#acik .v55-title>small{font-size:14px}#acik .v618-durum .v55-state{padding:7px 6px;gap:4px}}
     @media(max-width:350px){#vakaSayac617 .v617-sayac{padding:6px 8px;font-size:12px}}
+    /* 6.2.0: yalniz vaka basligi - kenara sifir hizali cerceveler. */
+    #acik .v55 .v619-kind{margin-left:-13px;width:calc(100% + 13px);border-radius:0 26px 26px 0}
+    #acik .v55 .v618-durum{width:calc(100% + 13px);justify-self:start}
+    #acik .v55 .v617-vardiya,#acik .v55 .v618-durum .v55-state{border-radius:999px 0 0 999px}
+    #acik .v55 .v55-meta,#acik .v55 .v618-gorevnot{margin-left:-13px;margin-right:-13px;border-radius:0}
   `;
   document.head.appendChild(vakaStil617);
   function vakaUst617(){
