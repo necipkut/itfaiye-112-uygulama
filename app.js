@@ -132,6 +132,8 @@
   // 6.1.7 — Vaka özeti yalnızca Vakalar bölümünde; mevcut üst menülerin altında yapışkan.
   const vakaStil617=document.createElement('style');
   vakaStil617.textContent=`
+    /* 6.2.3 — İcap sekmesinde yalnız butonların kendi alt boşluğu kalır. */
+    #uygulama ~ #icapEkran{padding-top:0;top:var(--v617-ust,calc(var(--hdr,68px) + var(--ana-sekme-yukseklik,76px)))}
     #vakaSayac617{position:sticky;top:var(--v617-ust,calc(var(--hdr,68px) + var(--ana-sekme-yukseklik,76px)));z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 10px;background:var(--bg);margin:-6px auto 4px;max-width:680px}
     #vakaSayac617 .v617-sayac{display:flex;align-items:center;justify-content:space-between;gap:5px;border-radius:12px;padding:6px 12px;min-height:40px;box-sizing:border-box;color:white;box-shadow:0 2px 6px #16304725;font:700 13px/1.2 system-ui}
     #vakaSayac617 .v617-acik{background:linear-gradient(135deg,#b4232e,#871622)}
@@ -1345,7 +1347,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.2.2';
+  const ayarSurum69='6.2.3';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1938,8 +1940,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.2</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.2</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.3</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.3</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
