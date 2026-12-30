@@ -1744,7 +1744,7 @@
   `;
   document.head.appendChild(asistanStil611);
   const asistanAraclar611=[
-    ['telefon','Önemli Telefonlar','Acil ve kurumsal numaralar','a69-green','<path d="M6 3h4l2 5-3 2c1.6 3 3 4.5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 3-2Z"/>'],
+    ['telefon','Önemli Telefonlar Rehberi','Acil ve kurumsal numaralar','a69-green','<path d="M6 3h4l2 5-3 2c1.6 3 3 4.5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 3-2Z"/>'],
     ['sure','Müdahale Süreleri','İstasyondan çıkış – olay yerine varış','a611-red','<circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 3V2m0 7v4l3 2M18 6l2-2"/>'],
     ['hesap','Müdahale Teknik Bilgiler','Tehlikeli maddeler, yangın ve söndürme','a611-purple','<path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2Zm0 0v15M5 8h4m-4 4h4m6-4h4m-4 4h4"/>'],
     ['kontrol','Kontrol Listeleri','Henüz liste eklenmedi','a69-orange','<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 3-4m-5 8 2 2 3-4m2-3h2m-2 6h2"/>']
@@ -1828,7 +1828,7 @@
     return !!d&&/^[+0-9 ()-]+$/.test(query.trim())&&[num,tel].some(v=>v.replace(/\D/g,'').includes(d));
   }
   $('asistan611-telefon').onclick=()=>{
-    if(!ayarAc69('Önemli Telefonlar','telefon'))return;
+    if(!ayarAc69('Önemli Telefonlar Rehberi','telefon'))return;
     const s=ayarSira69,kim=icapKimlik();
     const devam=()=>s===ayarSira69&&kim===icapKimlik()&&asistanDevam611('telefon');
     ayarGovde69.innerHTML='<div class="a626-rehber"><div class="a626-toolbar"><div class="a626-search">'+tel626Ikon.araMetin+
