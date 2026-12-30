@@ -184,6 +184,12 @@
       grid-area:2/2;padding:7px 4px 7px 8px;column-gap:3px;
       font-size:clamp(12px,3.5vw,14px);font-weight:700;
     }
+    /* 6.2.7 — Tamamlandı etiketi, ikinci satırda tüm genişliği kullanır. */
+    #acik .v55 .v618-durum .v55-state.v627-tamam{grid-template-columns:9px auto;grid-template-rows:auto auto;justify-content:center;align-content:center;align-items:center;justify-items:center;gap:2px 4px;padding:6px 3px;font-size:clamp(11px,3.3vw,13px);line-height:1.18}
+    #acik .v55 .v618-durum .v627-tamam:before{grid-area:1/1}
+    #acik .v55 .v618-durum .v627-tamam .v619-state-label{display:contents}
+    #acik .v55 .v618-durum .v627-gorev{grid-area:1/2;white-space:nowrap}
+    #acik .v55 .v618-durum .v627-tamamlandi{grid-area:2/1/3/3;white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:-.15px}
     #acik .v55 .v55-meta,#acik .v55 .v618-gorevnot{margin-left:-13px;margin-right:-13px;border-radius:0}
   `;
   document.head.appendChild(vakaStil617);
@@ -459,11 +465,12 @@
     const vardiya = [1,2,3].includes(v.vaka_vardiya617)?v.vaka_vardiya617:null;
     const vardiyaHtml = '<div class="v617-vardiya" title="Vakanın sisteme ilk kaydedildiği nöbet"'+(vardiya?' data-v="'+vardiya+'"':'')+'>'+(vardiya?vardiya+'. Vardiya':'Vardiya doğrulanamadı')+'</div>';
     const zaman = String(v.cagri_zamani || '').trim().replace(/(\d)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/, '$1 · $2');
-    const durumHtml = durum === 'Vaka Kapatıldı' ? 'Vaka<br>Kapatıldı' : esc(durum);
+    const tamam627 = durum === 'Görev tamamlandı';
+    const durumHtml = tamam627 ? '<span class="v627-gorev">Görev</span> <span class="v627-tamamlandi">tamamlandı</span>' : durum === 'Vaka Kapatıldı' ? 'Vaka<br>Kapatıldı' : esc(durum);
     return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
       <div class="v619-kind"><h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
       ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div></div>
-      <div class="v618-durum">${vardiyaHtml}<span class="v55-state"><span class="v619-state-label">${durumHtml}</span></span></div></div>
+      <div class="v618-durum">${vardiyaHtml}<span class="v55-state${tamam627 ? ' v627-tamam' : ''}"><span class="v619-state-label">${durumHtml}</span></span></div></div>
       <div class="v55-meta"><span><small>VAKA NO</small><b>#${id}</b></span>
       <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
   }
@@ -1347,7 +1354,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.2.6';
+  const ayarSurum69='6.2.7';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -2128,8 +2135,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.6</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.6</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.7</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.7</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
