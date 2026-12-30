@@ -1347,7 +1347,7 @@
   setInterval(()=>{if(izSahip && !document.hidden && !$('s-ayarlar').hidden) izOku();},60000);
 
   // 6.1.0 — Asistan sekmesi ve Vardiya Takvimi. Ayarlar, bildirim ve veri akışları korunur.
-  const ayarSurum69='6.2.5';
+  const ayarSurum69='6.2.6';
   const ayarStil69=document.createElement('style');
   ayarStil69.textContent=`
     :is(#ayarKisayollar69,#asistanKisayollar70){display:grid;gap:9px;margin:12px 0 16px}
@@ -1619,13 +1619,50 @@
     #asistanKisayollar70 .a611-purple{background:linear-gradient(145deg,#9876d4,#573095)}
     #asistanKisayollar70 .a611-red{background:linear-gradient(145deg,#d45451,#9d2026)}
     #ayarPanel69 .a611-card{padding:13px;border:1px solid #dbe3eb;border-radius:12px;margin:0 0 10px;background:#f8fafc}
-    #ayarPanel69 .a611-contact{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid #e1e7ed;min-width:0}
-    #ayarPanel69 .a611-contact div{flex:1;min-width:0}
-    #ayarPanel69 .a611-contact b{font-size:14px;display:block;line-height:1.3}
-    #ayarPanel69 .a611-contact span{display:block;font-size:13px;color:#526477;margin-top:3px;font-variant-numeric:tabular-nums}
-    #ayarPanel69 .a611-call{display:flex;align-items:center;justify-content:center;gap:5px;min-height:43px;flex:none;padding:0 12px;background:#116a49;color:white;border-radius:9px;font-size:13px;font-weight:750;text-decoration:none}
-    #ayarPanel69 .a611-call svg{width:17px;height:17px}
-    #ayarPanel69 .a611-heading{margin:8px 0 3px;font-size:13px;color:#4a5c72;font-weight:750}
+    /* 6.2.6 — Yalnız Önemli Telefonlar penceresi */
+    #ayarPanel69:has(.a626-rehber) .a69-head{background:linear-gradient(135deg,#22536f,#0b304a);border-bottom:2px solid #38b6bc}
+    #ayarPanel69:has(.a626-rehber) .a69-body{background:#edf4f9;padding:9px}
+    #ayarPanel69 .a626-rehber{font-family:system-ui;color:#142e46;min-width:0}
+    #ayarPanel69 .a626-rehber *,#ayarPanel69 .a626-rehber *::before,#ayarPanel69 .a626-rehber *::after{box-sizing:border-box}
+    #ayarPanel69 .a626-rehber [hidden]{display:none!important}
+    #ayarPanel69 .a626-toolbar{position:sticky;top:-9px;z-index:2;display:grid;gap:6px;background:#edf4f9;padding:2px 0 8px;box-shadow:0 3px 5px #edf4f9}
+    #ayarPanel69 .a626-search{display:flex;align-items:center;gap:7px;background:white;border:1px solid #bddae4;border-radius:11px;padding:0 8px;min-height:43px;box-shadow:0 2px 5px #1e547211}
+    #ayarPanel69 .a626-search>svg{width:20px;height:20px;color:#147d86;flex:none}
+    #ayarPanel69 .a626-search input{flex:1;min-width:0;width:0;height:41px;font:500 16px system-ui;color:#173951;background:transparent;border:0;outline:none;padding:0;margin:0}
+    #ayarPanel69 .a626-search:focus-within{outline:2px solid #329ca9;outline-offset:1px}
+    #ayarPanel69 .a626-search button{display:grid;place-items:center;width:32px;height:34px;border:0;background:transparent;color:#4c6577;padding:0;margin:0;flex:none;cursor:pointer}
+    #ayarPanel69 .a626-search button svg{width:18px;height:18px}
+    #ayarPanel69 .a626-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+    #ayarPanel69 .a626-count{font:650 11px/1.2 system-ui;color:#47677b}
+    #ayarPanel69 .a626-add,#ayarPanel69 .a626-save{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid #75bfed;border-radius:10px;background:linear-gradient(150deg,#2588df,#1450a1);box-shadow:0 2px 5px #134b8a2f;color:white;font:750 13px/1.2 system-ui;padding:7px 10px;cursor:pointer;text-align:center}
+    #ayarPanel69 .a626-add svg,#ayarPanel69 .a626-save svg{width:18px;height:18px;flex:none}
+    #ayarPanel69 .a626-add:disabled,#ayarPanel69 .a626-save:disabled{opacity:.65;cursor:default}
+    #ayarPanel69 .a626-form{display:grid;gap:7px;padding:10px;background:#faffff;border:1px solid #a9dadc;border-radius:12px;margin:0 0 7px;box-shadow:0 3px 8px #185c7b15}
+    #ayarPanel69 .a626-form label{display:grid;gap:4px;color:#244459;font:650 12px system-ui;min-width:0}
+    #ayarPanel69 .a626-form input{min-width:0;width:100%;min-height:42px;font:500 16px system-ui;border:1px solid #b9cddc;border-radius:9px;color:#172b40;background:white;padding:8px;margin:0}
+    #ayarPanel69 .a626-form input:focus{outline:2px solid #329ca9}
+    #ayarPanel69 .a626-form-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    #ayarPanel69 .a626-cancel,#ayarPanel69 .a626-refresh{min-height:38px;padding:5px 8px;border:1px solid #cfdee9;background:#fff;color:#215476;border-radius:9px;font:700 12px system-ui;cursor:pointer}
+    #ayarPanel69 .a626-info{font:500 11px/1.35 system-ui;color:#526c7d;margin:0}
+    #ayarPanel69 .a626-status{display:flex;align-items:center;gap:6px;justify-content:space-between;font:600 12px/1.35 system-ui;color:#486276;min-width:0;margin:0 0 7px}
+    #ayarPanel69 .a626-status[data-hata="true"]{color:#a62b32}
+    #ayarPanel69 .a626-status:empty{display:none}
+    #ayarPanel69 .a626-group{background:white;border:1px solid #dce8ef;border-radius:13px;padding:5px 8px;margin:0 0 8px;box-shadow:0 2px 5px #1e547211}
+    #ayarPanel69 .a626-group-title{display:flex;align-items:center;gap:6px;font:800 11px/1.2 system-ui;color:var(--rehber-ink);background:var(--rehber-tint);border-radius:7px;margin:0 0 1px;padding:6px 7px;letter-spacing:.15px;text-transform:uppercase}
+    #ayarPanel69 .a626-group-title svg{width:16px;height:16px;flex:none}
+    #ayarPanel69 .a626-row{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 0}
+    #ayarPanel69 .a626-row+.a626-row{border-top:1px solid #e2eaf0}
+    #ayarPanel69 .a626-icon{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:9px;background:var(--rehber-tint);color:var(--rehber-ink)}
+    #ayarPanel69 .a626-icon svg{width:18px;height:18px}
+    #ayarPanel69 .a626-name{flex:1;min-width:0;overflow-wrap:anywhere}
+    #ayarPanel69 .a626-name b{display:block;font:750 13px/1.25 system-ui;color:#142c45}
+    #ayarPanel69 .a626-name span{display:block;font:600 12px/1.25 system-ui;color:#49657a;margin-top:2px;font-variant-numeric:tabular-nums}
+    #ayarPanel69 .a626-call{display:flex;align-items:center;justify-content:center;gap:4px;min-height:39px;min-width:60px;flex:none;padding:6px 8px;background:linear-gradient(150deg,#19956f,#086748);color:#fff;border:1px solid #0a7856;border-radius:9px;font:750 12px system-ui;text-decoration:none;box-shadow:0 2px 4px #0a79532b}
+    #ayarPanel69 .a626-call svg{width:16px;height:16px}
+    #ayarPanel69 .a626-call.a626-acil{background:linear-gradient(150deg,#e82e44,#a81625);border-color:#ba2032;box-shadow:0 2px 4px #a8162530}
+    #ayarPanel69 .a626-call.a626-link{background:linear-gradient(150deg,#237fc8,#14549b);border-color:#185a9e;box-shadow:0 2px 4px #185a9e30}
+    #ayarPanel69 .a626-empty{padding:16px 8px;color:#536e82;text-align:center;font-size:13px;background:white;border-radius:11px}
+    @media(max-width:345px){#ayarPanel69 .a626-row{gap:5px}#ayarPanel69 .a626-icon{width:26px;height:26px}#ayarPanel69 .a626-call{min-width:54px;padding:5px}#ayarPanel69 .a626-add{font-size:12px;padding:6px}}
     #ayarPanel69 .a611-average{background:linear-gradient(140deg,#264f79,#183858);color:#fff;border-radius:14px;padding:18px;text-align:center}
     #ayarPanel69 .a611-average span{display:block;font-size:13px;color:#e0ebf6}
     #ayarPanel69 .a611-average strong{display:block;font-size:clamp(27px,8vw,38px);line-height:1.25;margin:9px 0;font-variant-numeric:tabular-nums}
@@ -1713,28 +1750,179 @@
     $('asistanKisayollar70').appendChild(b);
   }
   const asistanDevam611=mod=>ayarPanel69.open&&ayarMod69===mod&&asistanAktif70();
-  const telefonVeri611=[
-    ['Acil yardım','112 Acil Çağrı Merkezi','112','112'],
-    ['Altyapı','KOSKİ / Su arıza','185','185'],
-    ['Altyapı','MEDAŞ / Elektrik arıza','186','186'],
-    ['Altyapı','Selçukgaz / Doğal gaz acil','187','187'],
-    ['Belediye ve kurumlar','Konya Büyükşehir / Açık Kapı','153','153'],
-    ['Belediye ve kurumlar','Konya Büyükşehir Belediyesi','444 55 42','4445542'],
-    ['Belediye ve kurumlar','Seydişehir Belediyesi','0332 582 34 28','+903325823428'],
-    ['Belediye ve kurumlar','Seydişehir Kaymakamlığı','0332 582 30 06','+903325823006'],
-    ['Belediye ve kurumlar','Seydişehir Devlet Hastanesi santral','0332 582 39 30','+903325823930']
+  // 6.2.6 — Yerleşik kurum telefonları ve personel tarafından eklenen ortak rehber.
+  const tel626Muhtar='https://www.seydisehir.gov.tr/mahalle-muhtarlari';
+  const tel626Grup=[
+    ['acil','Acil Yardım','#b91c29','#fce8e9',[
+      ['112 Acil Çağrı Merkezi','112','112']]],
+    ['altyapi','Altyapı ve Arıza','#895600','#fff1d7',[
+      ['KOSKİ / Su arıza','185','185'],
+      ['MEDAŞ / Elektrik arıza','186','186'],
+      ['Selçukgaz / Doğal gaz acil','187','187'],
+      ['Seydişehir Selçukgaz','0332 582 66 30','+903325826630'],
+      ['Seydişehir MEDAŞ Santral','0549 822 9782','+905498229782'],
+      ['Selçukgaz İhbar','0507 462 55 98','+905074625598']]],
+    ['guvenlik','Emniyet ve Güvenlik','#174d95','#e0edff',[
+      ['Seydişehir Emniyet Müdürlüğü','0332 582 26 30','+903325822630'],
+      ['Seydişehir Polis Merkezi (Karakol)','0332 582 30 10','+903325823010'],
+      ['Seydişehir İlçe Jandarma','0332 582 20 46','+903325822046']]],
+    ['kurum','Belediye ve Kamu Kurumları','#235769','#e1f0f3',[
+      ['Konya Büyükşehir / Açık Kapı','153','153'],
+      ['Konya Büyükşehir Belediyesi','444 55 42','4445542'],
+      ['Seydişehir Belediyesi','0332 582 34 28','+903325823428'],
+      ['Seydişehir Kaymakamlığı','0332 582 30 06','+903325823006'],
+      ['Seydişehir Adliye','0332 582 28 22','+903325822822'],
+      ['Seydişehir Askerlik Şubesi','0332 582 30 08','+903325823008'],
+      ['Seydişehir Vergi Dairesi','0332 582 17 73','+903325821773'],
+      ['Seydişehir Müftülük','0332 582 22 71','+903325822271'],
+      ['Seydişehir Milli Eğitim Müdürlüğü','0332 582 36 31','+903325823631']]],
+    ['saglik','Sağlık','#a32a43','#fce7ed',[
+      ['Seydişehir Devlet Hastanesi Santral','0332 582 39 30','+903325823930']]]
   ];
-  // Resmi kamu kaynakları: 112.gov.tr, konya.bel.tr/s/cagri-merkezi, koski.gov.tr,
-  // meramedas.com.tr, selcukgaz.com.tr, seydisehir.bel.tr/iletisim,
-  // seydisehir.gov.tr/iletisim, seydisehirdh.saglik.gov.tr/TR-573336/adres-telefon.html
+  const tel626Ikon={
+    ara:a69Icon('<path d="M6 3h4l2 5-3 2c2 4 4 6 8 8l2-3 5 2v3c0 1-1 2-2 2C10 22 2 14 2 4c0-1 1-1 4-1Z"/>'),
+    araMetin:a69Icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>'),
+    temizle:a69Icon('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>'),
+    ekle:a69Icon('<path d="M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M20 8v6m-3-3h6"/><circle cx="9" cy="7" r="4"/>'),
+    acil:a69Icon('<path d="M5 16v-5a7 7 0 0 1 14 0v5M12 1v2M2 5l2 2m18-2-2 2M3 20h18v-4H3z"/>'),
+    altyapi:a69Icon('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>'),
+    guvenlik:a69Icon('<path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM8 12l3 3 5-6"/>'),
+    kurum:a69Icon('<path d="m3 9 9-6 9 6M3 10h18M6 10v8m6-8v8m6-8v8M3 21h18M4 18h16"/>'),
+    saglik:a69Icon('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),
+    ortak:a69Icon('<path d="M16 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2m17-7v7m3-4h-6"/><circle cx="9" cy="6" r="3.5"/>'),
+    muhtar:a69Icon('<path d="M16 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2m18-2v-1a4 4 0 0 0-3-4"/><circle cx="9" cy="6" r="3.5"/><path d="M16 3a3.5 3.5 0 0 1 0 7"/>'),
+    link:a69Icon('<path d="M13 4h7v7m0-7-9 9M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"/>')
+  };
+  const tel626Norm=s=>String(s??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+  function tel626NormalizePhone(s){
+    if(typeof s!=='string'||s.length>40||!(/^[+0-9 ()-]+$/).test(s))return null;
+    let t=s.replace(/[ ()-]/g,'');
+    if(/^0[1-9][0-9]{9}$/.test(t))t='+9'+t;
+    else if(/^[1-9][0-9]{9}$/.test(t))t='+90'+t;
+    else if(/^90[1-9][0-9]{9}$/.test(t))t='+'+t;
+    if(t.startsWith('+90')&&!/^\+90[1-9][0-9]{9}$/.test(t))return null;
+    return /^(\+[1-9][0-9]{7,14}|[0-9]{3,5}|[0-9]{7})$/.test(t)?t:null;
+  }
+  function tel626Goster(t){
+    if(/^\+90[1-9][0-9]{9}$/.test(t))return '0'+t.slice(3,6)+' '+t.slice(6,9)+' '+t.slice(9,11)+' '+t.slice(11);
+    if(/^[0-9]{7}$/.test(t))return t.slice(0,3)+' '+t.slice(3,5)+' '+t.slice(5);
+    return t;
+  }
+  function tel626Satir(r){
+    if(!r||typeof r.id!=='string'||typeof r.ad!=='string'||r.ad.trim().length<2||r.ad.length>100)return null;
+    const t=tel626NormalizePhone(r.telefon);
+    return t===r.telefon?{id:r.id,ad:r.ad,telefon:t}:null;
+  }
+  function tel626Eslesir(query,grup,ad,num,tel){
+    const q=tel626Norm(query.trim());
+    if(!q)return true;
+    if(tel626Norm(grup+' '+ad+' '+num).includes(q))return true;
+    const d=query.replace(/\D/g,'');
+    return !!d&&/^[+0-9 ()-]+$/.test(query.trim())&&[num,tel].some(v=>v.replace(/\D/g,'').includes(d));
+  }
   $('asistan611-telefon').onclick=()=>{
     if(!ayarAc69('Önemli Telefonlar','telefon'))return;
-    let grup='',html='';
-    for(const [g,ad,num,tel] of telefonVeri611){
-      if(grup!==g){grup=g;html+='<h4 class="a611-heading">'+esc(g)+'</h4>';}
-      html+='<div class="a611-contact"><div><b>'+esc(ad)+'</b><span>'+esc(num)+'</span></div><a class="a611-call" href="tel:'+esc(tel)+'" aria-label="'+esc(ad)+' ara">'+a69Icon('<path d="M6 3h4l2 5-3 2c2 4 4 6 8 8l2-3 5 2v3c0 1-1 2-2 2C10 22 2 14 2 4c0-1 1-1 4-1Z"/>')+' Ara</a></div>';
-    }
-    ayarGovde69.innerHTML=html+'<p class="a69-note">Numaralar resmî kurum sayfalarından 26.12.2026 tarihinde kontrol edildi. Acil yardım için 112.</p>';
+    const s=ayarSira69,kim=icapKimlik();
+    const devam=()=>s===ayarSira69&&kim===icapKimlik()&&asistanDevam611('telefon');
+    ayarGovde69.innerHTML='<div class="a626-rehber"><div class="a626-toolbar"><div class="a626-search">'+tel626Ikon.araMetin+
+      '<input id="tel626Ara" type="search" placeholder="Arama Yapın" aria-label="İsim veya telefon numarası ile arama yapın" autocomplete="off">'+
+      '<button id="tel626Temizle" type="button" aria-label="Aramayı temizle" hidden>'+tel626Ikon.temizle+'</button></div>'+
+      '<div class="a626-tools"><span class="a626-count" id="tel626Sayac" aria-live="polite"></span><button class="a626-add" type="button" id="tel626Ac" aria-expanded="false" aria-controls="tel626Form">'+tel626Ikon.ekle+' İsim ve Telefon Ekle</button></div></div>'+
+      '<form class="a626-form" id="tel626Form" hidden><label>İsim / Kurum adı<input id="tel626Ad" maxlength="100" required autocomplete="off"></label>'+
+      '<label>Telefon numarası<input id="tel626Num" type="tel" inputmode="tel" maxlength="40" required placeholder="05xx xxx xx xx" autocomplete="off"></label>'+
+      '<p class="a626-info">Kayıt ortak rehbere eklenir. Görevle ilgili, paylaşılmasına izin verilen iletişim bilgilerini kullanın.</p>'+
+      '<div class="a626-form-actions"><button class="a626-cancel" id="tel626Vazgec" type="button">Vazgeç</button><button class="a626-save" id="tel626Kaydet" type="submit">Kaydet</button></div></form>'+
+      '<div class="a626-status" id="tel626Durum" role="status"><span id="tel626Mesaj"></span><button class="a626-refresh" id="tel626Yenile" type="button" hidden>Yenile</button></div>'+
+      '<div id="tel626Liste"></div><p class="a626-info">Personel tarafından eklenen numaralar kullanıcı beyanıdır. Acil yardım için 112.</p></div>';
+    ayarGovde69.scrollTop=0;
+    const ara=$('tel626Ara'),temizle=$('tel626Temizle'),ac=$('tel626Ac'),form=$('tel626Form'),ad=$('tel626Ad'),num=$('tel626Num'),kaydet=$('tel626Kaydet'),vazgec=$('tel626Vazgec'),liste=$('tel626Liste'),sayac=$('tel626Sayac'),durum=$('tel626Durum'),mesaj=$('tel626Mesaj'),yenile=$('tel626Yenile');
+    let ortak=[],mesgul=false,yukleme=0;
+    const durumYaz=(m='',hata=false,tekrar=false)=>{
+      if(!devam())return;
+      durum.hidden=!m&&!tekrar;durum.dataset.hata=String(hata);mesaj.textContent=m;yenile.hidden=!tekrar;
+    };
+    const ciz=()=>{
+      if(!devam())return;
+      temizle.hidden=!ara.value;
+      const paylasilan=ortak.map(r=>[r.ad,tel626Goster(r.telefon),r.telefon]);
+      const gruplar=[...tel626Grup,
+        ['ortak','Personel Tarafından Eklenenler','#525ba1','#eceefe',paylasilan],
+        ['muhtar','Mahalle Muhtarları','#11736e','#d9f5ed',[
+          ['Seydişehir Mahalle Muhtarları','Güncel iletişim bilgileri','',tel626Muhtar]]]];
+      let telefon=0,baglanti=0;
+      const html=gruplar.map(([key,g,ink,tint,rows])=>{
+        const bulunan=rows.filter(([a,n,t])=>tel626Eslesir(ara.value,g,a,n,t));
+        if(!bulunan.length)return '';
+        const satir=bulunan.map(([a,n,t,link])=>{
+          if(link)baglanti++;else telefon++;
+          return '<div class="a626-row"><span class="a626-icon">'+tel626Ikon[link?'muhtar':'ara']+'</span><div class="a626-name"><b>'+esc(a)+'</b><span>'+esc(n)+'</span></div>'+
+            (link?'<a class="a626-call a626-link" href="'+esc(tel626Muhtar)+'" target="_blank" rel="noopener noreferrer" aria-label="Güncel muhtar rehberini aç">'+tel626Ikon.link+' Aç</a>':
+            '<a class="a626-call'+(key==='acil'?' a626-acil':'')+'" href="tel:'+esc(t)+'" aria-label="'+esc(a)+' ara">'+tel626Ikon.ara+' Ara</a>')+'</div>';
+        }).join('');
+        return '<section class="a626-group" style="--rehber-ink:'+ink+';--rehber-tint:'+tint+'"><h4 class="a626-group-title">'+tel626Ikon[key]+esc(g)+'</h4>'+satir+'</section>';
+      }).join('');
+      liste.innerHTML=html||'<div class="a626-empty">Aramanıza uygun kayıt bulunamadı.</div>';
+      sayac.textContent=ara.value.trim()?(telefon+baglanti)+' eşleşen kayıt':telefon+' telefon · '+baglanti+' rehber';
+    };
+    const formGoster=(goster)=>{
+      if(!devam()||mesgul)return;
+      form.hidden=!goster;ac.setAttribute('aria-expanded',String(goster));
+      if(goster)ad.focus();else form.reset();
+    };
+    const oturumKontrol=async()=>{
+      const r=await ic.auth.getSession();
+      return !r.error&&r.data?.session?.user?.id===kim&&devam();
+    };
+    const yukle=async(basarili='')=>{
+      const n=++yukleme;
+      durumYaz('Ortak rehber yükleniyor…');
+      try{
+        if(!await oturumKontrol())throw Error('Oturum');
+        const r=await ic.rpc('ivts626_rehber_liste');
+        if(!devam()||n!==yukleme)return;
+        if(r.error||!Array.isArray(r.data))throw Error('Rehber');
+        const temiz=r.data.map(tel626Satir);
+        if(temiz.some(x=>!x))throw Error('Kayıt');
+        ortak=temiz;ciz();durumYaz(basarili,false,true);
+      }catch(_){
+        if(devam()&&n===yukleme)durumYaz((basarili?basarili+' ':'')+'Ortak rehber alınamadı. Yerleşik telefonlar kullanılabilir.',true,true);
+      }
+    };
+    ara.addEventListener('input',ciz);
+    temizle.onclick=()=>{ara.value='';ciz();ara.focus();};
+    ac.onclick=()=>formGoster(form.hidden);
+    vazgec.onclick=()=>formGoster(false);
+    yenile.onclick=()=>{if(!mesgul)void yukle();};
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!devam()||mesgul)return;
+      const a=ad.value.trim().replace(/\s+/g,' '),t=tel626NormalizePhone(num.value);
+      if(a.length<2||a.length>100||/[\x00-\x1f\x7f]/.test(a)){durumYaz('Geçerli bir isim girin.',true);ad.focus();return;}
+      if(!t){durumYaz('Geçerli bir telefon numarası girin.',true);num.focus();return;}
+      const ayni=(x,y)=>tel626Norm(x)===tel626Norm(a)&&y===t;
+      if(tel626Grup.some(g=>g[4].some(row=>ayni(row[0],row[2])))||ortak.some(r=>ayni(r.ad,r.telefon))){
+        durumYaz('Bu isim ve telefon numarası zaten rehberde var.',true,true);return;
+      }
+      mesgul=true;++yukleme;kaydet.disabled=ac.disabled=vazgec.disabled=ad.disabled=num.disabled=yenile.disabled=true;
+      kaydet.textContent='Kaydediliyor…';durumYaz('Kayıt gönderiliyor…');
+      try{
+        if(!await oturumKontrol())throw Error('Oturum');
+        const r=await ic.rpc('ivts626_rehber_ekle',{p_ad:a,p_telefon:t});
+        if(!devam())return;
+        if(r.error)throw Error('Kayıt');
+        if(r.data?.eklendi===false){durumYaz('Bu kayıt ortak rehberde zaten var. Listeyi yenileyebilirsiniz.',true,true);return;}
+        const satir=r.data?.eklendi===true?tel626Satir(r.data):null;
+        if(!satir)throw Error('Sonuç');
+        ortak=ortak.filter(x=>x.id!==satir.id).concat(satir);
+        form.reset();form.hidden=true;ac.setAttribute('aria-expanded','false');ara.value=satir.ad;ciz();ayarGovde69.scrollTop=0;
+        void yukle('Kayıt ortak rehbere eklendi.');
+      }catch(_){
+        if(devam())durumYaz('Kayıt doğrulanamadı. Tekrar eklemeden önce listeyi yenileyin.',true,true);
+      }finally{
+        if(devam()){mesgul=false;kaydet.disabled=ac.disabled=vazgec.disabled=ad.disabled=num.disabled=yenile.disabled=false;kaydet.textContent='Kaydet';}
+      }
+    };
+    ciz();void yukle();
   };
 
   // Sunucudan yalnız toplam değerler alınır; vaka listeleri veya kişisel bilgiler istenmez.
@@ -1940,8 +2128,8 @@
   if(not) not.textContent='Kişisel İcap hesabınızı kullanın.';
   const not2=$('girisOk').querySelector('.not');
   if(not2) not2.textContent='Oturum bu cihazda saklanır.';
-  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.5</small>');
-  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.5</small>');
+  $('s-ayarlar').insertAdjacentHTML('beforeend','<small>İVTS · Versiyon 6.2.6</small>');
+  $('giris').insertAdjacentHTML('beforeend','<small style="display:block;text-align:center;color:#58616a">İVTS · Versiyon 6.2.6</small>');
   $('girisIst').hidden=true;
   ic.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED') setTimeout(()=>{if(basladi) kontrol();},0);
