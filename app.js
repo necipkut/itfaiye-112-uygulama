@@ -205,7 +205,7 @@
     #acik .v55-top ~ div{margin-top:7px}
     /* Mat 3D: tam çerçeveli kabartma; ışık, yansıma ve gölge efekti yok. */
     #acik .v55{
-      --panel:#ad2029;--yuz:#c42a34;--ust:#da535b;--yan:#95202a;--taban:#710c17;
+      --panel:#a60008;--yuz:#cc000d;--ust:#ff2637;--yan:#930009;--taban:#650006;
       background:var(--panel);
     }
     #acik .bitti .v55{
