@@ -76,7 +76,7 @@
     /* İVTS 5.5 — düz renkli vaka başlığı */
     #acik .v55{background:#a51921;color:white;padding:13px;overflow-wrap:anywhere;line-height:1.25}
     #acik .bitti .v55{background:#075638}
-    .v55-top,.v55-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .v55-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
     .v55-title{flex:1 1 155px;min-width:0}
     #acik .v55 h3{margin:3px 0 0;font-size:21px;line-height:1.18;color:white;font-weight:800}
     .v55 small{display:block;font-size:12px;color:#fff;letter-spacing:.02em}
@@ -85,13 +85,6 @@
     .v55-state{font-size:14px;margin-left:auto;max-width:100%;box-sizing:border-box}
     .v55-state:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd3ca;margin-right:7px}
     .bitti .v55-state:before{background:#53efbb}
-    .v55-meta{margin-top:10px;background:#ffffff1c;border:1px solid #ffffff47;border-radius:10px;padding:7px 9px;font-variant-numeric:tabular-nums}
-    .v55-meta span{flex:1 1 91px;min-width:0}
-    .v55-meta span+span{flex:2 1 160px;border-left:1px solid #ffffff4a;padding-left:9px}
-    .v55-meta b{display:block;font-size:14px;margin-top:2px;color:white}
-    .v55-meta span:first-child b{font-size:15px}
-    .v55-meta ~ div{margin-top:7px}
-    @media(max-width:359px){.v55-meta span+span{flex-basis:100%;border:0;padding:0}}
     #acik .govde{padding:9px 9px 4px;gap:9px}
     #acik .blk h4{padding:7px 10px;font-size:12px}
     #acik .blk .ic{padding:5px 10px 9px}
@@ -150,7 +143,7 @@
     #acik .v617-vardiya{display:block;margin:0;box-sizing:border-box;padding:6px 8px;background:transparent;border:1px solid #ffffff78;border-radius:999px;font:700 13px/1.25 system-ui;color:inherit;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
     #acik .v618-durum .v55-state{display:grid;grid-template-columns:9px minmax(0,1fr);align-items:center;gap:5px;margin:0;box-sizing:border-box;padding:7px 7px;min-height:46px;max-width:100%;background:transparent;border:1px solid #ffffff78;border-radius:999px;font-size:clamp(12px,3.6vw,14px);line-height:1.18;text-align:center;white-space:normal;overflow-wrap:anywhere}
     #acik .v618-durum .v55-state:before{display:block;margin:0;width:9px;height:9px;justify-self:center}
-    #acik .bitti .v618-durum .v55-state:before{background:#53efbb;box-shadow:0 0 6px #53efbb90,0 0 0 3px #53efbb25}
+    #acik .bitti .v618-durum .v55-state:before{background:#53efbb}
     #acik .v618-durum .v619-state-label{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
     #acik .v618-gorevnot{margin:8px 0 0;background:#ffffff1c;border:1px solid #ffffff47;border-radius:10px;padding:7px 9px;box-sizing:border-box;font-size:14px;font-weight:700;line-height:1.3;color:inherit;overflow-wrap:anywhere}
     @media(max-width:359px){#acik .v55 h3{font-size:19px}#acik .v55 .v619-kind{padding:8px}#acik .v55 .v619-kind h3{font-size:18px}#acik .v55 .v619-kind .v55-sub{font-size:16px}#acik .v55-title>small{font-size:14px}#acik .v618-durum .v55-state{padding:7px 6px;gap:4px}}
@@ -184,13 +177,61 @@
       grid-area:2/2;padding:7px 4px 7px 8px;column-gap:3px;
       font-size:clamp(12px,3.5vw,14px);font-weight:700;
     }
-    /* 6.2.7 — Tamamlandı etiketi, ikinci satırda tüm genişliği kullanır. */
-    #acik .v55 .v618-durum .v55-state.v627-tamam{grid-template-columns:9px auto;grid-template-rows:auto auto;justify-content:center;align-content:center;align-items:center;justify-items:center;gap:2px 4px;padding:6px 3px;font-size:clamp(11px,3.3vw,13px);line-height:1.18}
-    #acik .v55 .v618-durum .v627-tamam:before{grid-area:1/1}
-    #acik .v55 .v618-durum .v627-tamam .v619-state-label{display:contents}
-    #acik .v55 .v618-durum .v627-gorev{grid-area:1/2;white-space:nowrap}
-    #acik .v55 .v618-durum .v627-tamamlandi{grid-area:2/1/3/3;white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:-.15px}
-    #acik .v55 .v55-meta,#acik .v55 .v618-gorevnot{margin-left:-13px;margin-right:-13px;border-radius:0}
+    /* Durum yazıları kelime ortasından bölünmez; iki kutunun enleri ve ortak satır korunur. */
+    #acik .v55 .v618-durum .v55-state{
+      min-width:0;padding:6px 3px;gap:2px 3px;
+      font-size:clamp(11px,3.3vw,12.5px);font-weight:700;line-height:1.18;
+    }
+    #acik .v55 .v618-durum .v619-state-label{
+      white-space:nowrap;overflow-wrap:normal;word-break:normal;
+    }
+    /* Açık vaka noktası ile yazısı birlikte ortalanır. */
+    #acik .v55 .v618-durum .v55-state.v628-acik{
+      grid-template-columns:9px max-content;justify-content:center;justify-items:center;column-gap:4px;
+    }
+    #acik .v55 .v618-durum .v55-state.v628-acik:before{background:#ffab19}
+    #acik .v55 .v618-durum .v55-state.v628-iki-satir{
+      grid-template-columns:9px auto;grid-template-rows:auto auto;
+      justify-content:center;align-content:center;align-items:center;justify-items:center;
+      gap:2px 4px;
+    }
+    #acik .v55 .v618-durum .v628-iki-satir:before{grid-area:1/1}
+    #acik .v55 .v618-durum .v628-iki-satir .v619-state-label{display:contents}
+    #acik .v55 .v618-durum .v628-durum-ilk{grid-area:1/2;white-space:nowrap}
+    #acik .v55 .v618-durum .v628-durum-son{
+      grid-area:2/1/3/3;white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:-.15px;
+    }
+    #acik .v55 .v618-gorevnot{margin-left:-13px;margin-right:-13px;border-radius:0}
+    #acik .v55-top ~ div{margin-top:7px}
+    /* Mat 3D: tam çerçeveli kabartma; ışık, yansıma ve gölge efekti yok. */
+    #acik .v55{
+      --panel:#ad2029;--yuz:#c42a34;--ust:#da535b;--yan:#95202a;--taban:#710c17;
+      background:var(--panel);
+    }
+    #acik .bitti .v55{
+      --panel:#095639;--yuz:#17764e;--ust:#429a70;--yan:#0c593d;--taban:#043a27;
+      background:var(--panel);
+    }
+    #acik .v55 .v619-kind,
+    #acik .v55 .v617-vardiya,
+    #acik .v55 .v618-durum .v55-state{
+      position:relative;isolation:isolate;background:transparent;border-color:transparent;
+    }
+    #acik .v55 .v619-kind::after,
+    #acik .v55 .v617-vardiya::after,
+    #acik .v55 .v618-durum .v55-state::after{
+      content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;
+      box-sizing:border-box;border-style:solid;border-width:4px 5px 6px 4px;
+      border-color:var(--ust) var(--yan) var(--taban) var(--yan);
+      border-radius:inherit;background:var(--yuz);
+    }
+    #acik .v55 .v619-kind::after{border-left-width:0}
+    #acik .v55 .v617-vardiya::after,#acik .v55 .v618-durum .v55-state::after{border-right-width:0}
+    #acik .kart{box-shadow:none}
+    #acik .sat .v628-zaman-deger{
+      font-size:clamp(12px,3.6vw,14px);font-variant-numeric:tabular-nums;
+      white-space:nowrap;overflow-wrap:normal;word-break:normal;
+    }
   `;
   document.head.appendChild(vakaStil617);
   function vakaUst617(){
@@ -453,7 +494,7 @@
         : '');
   }
 
-  function vakaBaslik55(v, id, durum) {
+  function vakaBaslik55(v, durum) {
     const metin = String(v.tanim || '').trim().replace(/[-–—]+$/, '').trim();
     const parca = metin.match(/^(.+?)\s*[-–—]\s*(.+)$/);
     const bicim = (x) => {
@@ -464,15 +505,49 @@
     };
     const vardiya = [1,2,3].includes(v.vaka_vardiya617)?v.vaka_vardiya617:null;
     const vardiyaHtml = '<div class="v617-vardiya" title="Vakanın sisteme ilk kaydedildiği nöbet"'+(vardiya?' data-v="'+vardiya+'"':'')+'>'+(vardiya?vardiya+'. Vardiya':'Vardiya doğrulanamadı')+'</div>';
-    const zaman = String(v.cagri_zamani || '').trim().replace(/(\d)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/, '$1 · $2');
-    const tamam627 = durum === 'Görev tamamlandı';
-    const durumHtml = tamam627 ? '<span class="v627-gorev">Görev</span> <span class="v627-tamamlandi">tamamlandı</span>' : durum === 'Vaka Kapatıldı' ? 'Vaka<br>Kapatıldı' : esc(durum);
+    const ikiSatir628 = ['Görev Tamamlandı','Vaka Kapatıldı','Veri kilitlendi'].includes(durum);
+    const [ilk628, son628] = durum.split(' ');
+    const durumHtml = ikiSatir628
+      ? '<span class="v628-durum-ilk">'+esc(ilk628)+'</span> <span class="v628-durum-son">'+esc(son628)+'</span>'
+      : esc(durum);
     return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
       <div class="v619-kind"><h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
       ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div></div>
-      <div class="v618-durum">${vardiyaHtml}<span class="v55-state${tamam627 ? ' v627-tamam' : ''}"><span class="v619-state-label">${durumHtml}</span></span></div></div>
-      <div class="v55-meta"><span><small>VAKA NO</small><b>#${id}</b></span>
-      <span><small>ÇAĞRI ZAMANI</small><b>${esc(zaman || '—')}</b></span></div>`;
+      <div class="v618-durum">${vardiyaHtml}<span class="v55-state${ikiSatir628 ? ' v628-iki-satir' : durum === 'Açık Vaka' ? ' v628-acik' : ''}"><span class="v619-state-label">${durumHtml}</span></span></div></div>`;
+  }
+
+  function cagriZamaniBicim628(value) {
+    const ham = String(value ?? '').trim();
+    if (!ham) return '—';
+    const aylar = ['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];
+    let m = /^(\d{1,2})\s+([\p{L}]+)\s+(\d{4})\s*[,·]?\s*(\d{1,2}:\d{2}(?::\d{2})?)$/u.exec(ham);
+    let gun, ay, yil, saat;
+    if (m) {
+      gun=m[1]; ay=aylar.indexOf(m[2].toLocaleLowerCase('tr-TR'))+1; yil=m[3]; saat=m[4];
+    } else {
+      m = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})\s*[,·]?\s*(\d{1,2}:\d{2}(?::\d{2})?)$/.exec(ham);
+      if (m) {gun=m[1]; ay=m[2]; yil=m[3]; saat=m[4];}
+      else {
+        m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}:\d{2}(?::\d{2})?)$/.exec(ham);
+        if (m) {yil=m[1]; ay=m[2]; gun=m[3]; saat=m[4];}
+      }
+    }
+    if (!gun || +gun<1 || +gun>31 || +ay<1 || +ay>12) return ham;
+    const [h,d,s] = saat.split(':');
+    if (+h>23||+d>59||(s!==undefined&&+s>59)) return ham;
+    return String(gun).padStart(2,'0')+'.'+String(ay).padStart(2,'0')+'.'+yil+' '+String(h).padStart(2,'0')+':'+d+(s===undefined?'':':'+s);
+  }
+
+  function vakaZamanDeger628(value) {
+    const metin = String(value ?? '');
+    return /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}(?::\d{2})?$/.test(metin)
+      ? '<time class="v628-zaman-deger">'+esc(metin)+'</time>' : esc(metin);
+  }
+
+  function cagriBilgileri628(v) {
+    return bolum('saat', 'ÇAĞRI BİLGİLERİ',
+      sat('Çağrı Zamanı', vakaZamanDeger628(cagriZamaniBicim628(v.cagri_zamani))) +
+      sat('Vaka Alınma Zamanı', vakaZamanDeger628(vakaAlinma60(v.vaka_alinma_zamani))));
   }
 
   // Sistem Log ile aynı Türkiye saati, farklı bir zaman alanına geri düşülmez.
@@ -529,7 +604,7 @@
     const tamamlandi=operasyonBitti(v);
     const silindi=!!(v.kvkk_kapandi_at||v.gorev_atanmadi_at);
     const gorevAtanmadi=!!v.gorev_atanmadi_at;
-    const durum=silindi?'Vaka Kapatıldı':kapali?'Veri kilitlendi':tamamlandi?'Görev tamamlandı':'Açık Vaka';
+    const durum=silindi?'Vaka Kapatıldı':kapali?'Veri kilitlendi':tamamlandi?'Görev Tamamlandı':'Açık Vaka';
     const adim=([k,ad])=>{
       const t=asamaSaat(v,k);
       return `<li class="ad ${t?'tamam':''}"><i>${t?ik('tik'):''}</i><span>${ad}</span><span class="ozetSaat68">${t?esc(kisa(t)):'—'}</span></li>`;
@@ -539,13 +614,13 @@
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
     return `<article class="kart ${tamamlandi?'bitti':''}">
       <div class="v55">
-        ${vakaBaslik55(v,id,durum)}
+        ${vakaBaslik55(v,durum)}
         ${gorevAtanmadi?'<div class="v618-gorevnot">Görev atanmadı · Araç çıkışı yok</div>':''}
       </div>
       <div class="govde">
-        ${bolum('dosya','VAKA BİLGİLERİ',sat('Olay Türü',esc(olayTur615(v.tur,v.tanim))))}
+        ${bolum('dosya','VAKA BİLGİLERİ',sat('Vaka No','#'+id)+sat('Olay Türü',esc(olayTur615(v.tur,v.tanim))))}
         <div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri istirahatteki vardiyalara KVKK güvenliği gereği gösterilmez.</p></div></div>
-        ${bolum('saat','ZAMAN',sat('Vaka Alınma Zamanı',esc(vakaAlinma60(v.vaka_alinma_zamani))))}
+        ${cagriBilgileri628(v)}
         ${bolum('arac','OPERASYON',gorevAtanmadi?'<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>':araclar+(v.icap_cagri?sat('İcap çağrısı',esc(kisa(v.icap_cagri))):''))}
         ${bolum('saat','ZAMAN ÇİZELGESİ',gorevAtanmadi?'<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>':`<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
       </div>
@@ -574,18 +649,18 @@
       : '<p class="not">Henüz araç çıkışı kaydedilmedi.</p>';
     return `<article class="kart ${tamamlandi ? 'bitti' : ''}" data-id="${id}" data-tanim="${esc(v.tanim)}">
       <div class="v55">
-        ${vakaBaslik55(v, id, silindi ? 'Vaka Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev tamamlandı' : 'Açık Vaka')}
+        ${vakaBaslik55(v, silindi ? 'Vaka Kapatıldı' : kapali ? 'Veri kilitlendi' : tamamlandi ? 'Görev Tamamlandı' : 'Açık Vaka')}
         ${tamamlandi && !kapali ? '<div style="font-size:12px;font-weight:600;line-height:1.3">'+(v.ivts_veri_sil_at?'Kişisel Veriler Nöbet Bitişi Saat 09:00\'da Temizlenir':'Dönüş kaydının sunucu onayı bekleniyor.')+'</div>' : ''}
         ${gorevAtanmadi ? '<div class="v618-gorevnot">Görev atanmadı · Araç çıkışı yok</div>' : ''}
       </div>
       <div class="govde">
-        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Olay Türü', esc(olayTur615(v.tur,v.tanim))) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
+        ${bolum('dosya', 'VAKA BİLGİLERİ', sat('Vaka No', '#' + id) + sat('Olay Türü', esc(olayTur615(v.tur,v.tanim))) + (kapali ? '' : sat('Açıklama', esc(v.aciklama))))}
         ${kapali
           ? '<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri KVKK güvenliği gereği kapatılmıştır.</p></div></div>'
           : bolum('tel', 'İLETİŞİM', sat('Haber Veriş Şekli', esc(v.haber_veris)) + sat('Telefon', esc(v.telefon)) + (tel.length >= 10 ? `<a class="btn ikili b-tel" href="tel:${tel}">${ik('tel')}İhbarcıyı ara</a>` : '')) +
             bolum('pin', 'ADRES', `<div class="adres">${esc(v.adres)}</div>` + (v.adres_not ? sat('Adres açıklaması', esc(v.adres_not)) : '') +
               haritaButonlari(v) + (!bagli && !v.adres && !v.adres_not ? '<p class="not">Kişisel adres bilgileri önbellekte saklanmaz. Bilgileri NG112 üzerinden kontrol edin.</p>' : ''))}
-        ${bolum('saat', 'ZAMAN', sat('Vaka Alınma Zamanı', esc(vakaAlinma60(v.vaka_alinma_zamani))))}
+        ${cagriBilgileri628(v)}
         ${bolum('arac', 'OPERASYON', gorevAtanmadi ? '<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>' : araclar + (v.dispatches.length && !tamamlandi ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', gorevAtanmadi ? '<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>' : `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
         ${gorevAtanmadiUygun(v) ? `<button type="button" class="btn ikili" style="background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;width:100%;min-height:50px;margin-top:12px" data-is="gorev-atanmadi">${ik('tik')}Görev Atanmadı – Vakayı Kapat</button>` : ''}
