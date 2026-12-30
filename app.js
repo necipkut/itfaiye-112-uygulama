@@ -630,7 +630,7 @@
   let icapYuklendi = false, icapBaglam = null;
   function anaSekme(ad) {
     const icap = ad === 'icap';
-    if(icap)ayarKapat69();
+    if(icap){ayarKapat69();yenilik628Sekme('icap');}
     document.querySelectorAll('#anaSekme button').forEach((x) => (x.dataset.ana === ad ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
     $('icapEkran').hidden = !icap;
     document.querySelector('main').hidden = icap;
@@ -815,6 +815,7 @@
     document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 's-' + b.dataset.s; });
     if (b.dataset.s === 'ayarlar') { if(asistanMod611.has(ayarMod69)) ayarKapat69(); logYukle(); if(izSahip) izOku(); else izPlanla(); }
     else { ayarKapat69(); izKapat(); logIstek++; $('logListe').textContent=''; }
+    yenilik628Sekme(b.dataset.s);
   });
 
   let cihazKayitHazir = false, cihazBaglamaIstek = null, cihazSonBag = null;
@@ -975,6 +976,7 @@
 
   function baslat() {
     $('giris').hidden = true; $('uygulama').hidden = false;
+    yenilik628Baslat();
     if (basladi) {
       if(!icapYuklendi){icapYuklendi=true; $('icapCerceve').src=ICAP_URL;}
       return;
@@ -1471,6 +1473,7 @@
     if(!(asistanMod611.has(mod)?asistanAktif70():ayarAktif69()))return false;
     ayarSira69++; ayarMod69=mod; $('ayarBaslik69').textContent=baslik;
     if(!ayarPanel69.open)ayarPanel69.showModal();
+    yenilik628KartKapat(mod);
     return true;
   }
 
@@ -1755,6 +1758,66 @@
     b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','ayarPanel69');
     b.innerHTML='<span class="a69-icon '+renk+'">'+a69Icon(ikon)+'</span><span class="a69-text"><b>'+baslik+'</b><small>'+alt+'</small></span><span class="a69-next" aria-hidden="true">›</span>';
     $('asistanKisayollar70').appendChild(b);
+  }
+  // 6.2.8 — Sessiz yenilik rozeti: yalnızca Asistan ve yeni araç düğmeleri.
+  // Yeni özellik gruplarında paket kimliğini değiştir; sürüm ve oturum akışından bağımsızdır.
+  const yenilik628Paket='asistan-20261230-01';
+  const yenilik628Stil=document.createElement('style');
+  yenilik628Stil.textContent=`
+    .ivts-yeni628[hidden]{display:none!important}
+    #uygulama > nav.ivts-nav70 button[data-s="asistan"] .ivts-yeni628-nokta{position:absolute;top:5px;right:5px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#ffd54f;border:1px solid #fff;box-shadow:0 0 0 2px #6e3d00;pointer-events:none}
+    #asistanKisayollar70 .ivts-yeni628-etiket{display:inline-flex;align-items:center;flex:none;padding:3px 5px;border-radius:6px;background:#fff1cc;color:#714400;border:1px solid #edc66c;font:800 9px/1 system-ui,sans-serif;letter-spacing:.2px;white-space:nowrap;pointer-events:none}
+  `;
+  document.head.appendChild(yenilik628Stil);
+  const yenilik628Nokta=document.createElement('span');
+  yenilik628Nokta.className='ivts-yeni628 ivts-yeni628-nokta';
+  yenilik628Nokta.hidden=true;
+  yenilik628Nokta.setAttribute('aria-hidden','true');
+  asistanBtn70.appendChild(yenilik628Nokta);
+  const yenilik628Kartlar=new Map();
+  for(const [mod,id] of [['takvim','ayarTakvim69'],['telefon','asistan611-telefon']]){
+    const b=$(id), etiket=document.createElement('span');
+    etiket.className='ivts-yeni628 ivts-yeni628-etiket';
+    etiket.textContent='YENİ';etiket.hidden=true;
+    b.insertBefore(etiket,b.querySelector('.a69-next'));
+    yenilik628Kartlar.set(mod,etiket);
+  }
+  let yenilik628Sahip='',yenilik628KartOturumu=false;
+  const yenilik628Anahtar=(tur)=>'ivts-yenilik:'+yenilik628Paket+':'+yenilik628Sahip+':'+tur;
+  function yenilik628Nav(goster){
+    yenilik628Nokta.hidden=!goster;
+    if(goster)asistanBtn70.setAttribute('aria-label','Asistan — yeni özellikler');
+    else asistanBtn70.removeAttribute('aria-label');
+  }
+  function yenilik628KartKapat(mod){
+    const etiket=yenilik628Kartlar.get(mod);
+    if(etiket)etiket.hidden=true;
+  }
+  function yenilik628Baslat(){
+    const kim=yetkili&&!cikisAliyor?icapKimlik():'';
+    if(kim===yenilik628Sahip)return;
+    yenilik628Sahip=kim;yenilik628KartOturumu=false;
+    yenilik628Nav(false);
+    for(const etiket of yenilik628Kartlar.values())etiket.hidden=true;
+    if(!kim)return;
+    if(!oku(yenilik628Anahtar('nav'),false)){
+      yenilik628Nav(true);
+      yaz(yenilik628Anahtar('nav'),true);
+    }
+  }
+  function yenilik628Sekme(ad){
+    if(!yetkili||cikisAliyor||!icapKimlik())return;
+    yenilik628Baslat();
+    if(ad!=='asistan'){
+      yenilik628KartOturumu=false;
+      for(const etiket of yenilik628Kartlar.values())etiket.hidden=true;
+      return;
+    }
+    yenilik628Nav(false);
+    if(yenilik628KartOturumu||oku(yenilik628Anahtar('kartlar'),false))return;
+    yenilik628KartOturumu=true;
+    for(const etiket of yenilik628Kartlar.values())etiket.hidden=false;
+    yaz(yenilik628Anahtar('kartlar'),true);
   }
   const asistanDevam611=mod=>ayarPanel69.open&&ayarMod69===mod&&asistanAktif70();
   // 6.2.6 — Yerleşik kurum telefonları ve personel tarafından eklenen ortak rehber.
