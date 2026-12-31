@@ -1884,7 +1884,9 @@
   }
   // 6.2.8 — Sessiz yenilik rozeti: yalnızca Asistan ve yeni araç düğmeleri.
   // Yeni özellik gruplarında paket kimliğini değiştir; sürüm ve oturum akışından bağımsızdır.
-  const yenilik628Paket='asistan-20261230-01';
+  const yenilik628Tarih=Date.parse('2027-01-01T00:00:00+03:00');
+  let yenilik628Paket='asistan-20261230-01';
+  const yenilik628SurePaket='mudahale-sureleri-20270101';
   const yenilik628Stil=document.createElement('style');
   yenilik628Stil.textContent=`
     .ivts-yeni628[hidden]{display:none!important}
@@ -1913,7 +1915,7 @@
   yenilik628Nokta.setAttribute('aria-hidden','true');
   asistanBtn70.appendChild(yenilik628Nokta);
   const yenilik628Kartlar=new Map();
-  for(const [mod,id] of [['takvim','ayarTakvim69'],['telefon','asistan611-telefon']]){
+  for(const [mod,id] of [['takvim','ayarTakvim69'],['telefon','asistan611-telefon'],['sure','asistan611-sure']]){
     const b=$(id), etiket=document.createElement('span');
     etiket.className='ivts-yeni628 ivts-yeni628-etiket';
     etiket.textContent='YENİ';etiket.hidden=true;
@@ -1924,10 +1926,15 @@
   const yenilik628Pencere=document.createElement('dialog');
   yenilik628Pencere.id='ivtsYenilikPencere628';
   yenilik628Pencere.setAttribute('aria-labelledby','ivy628Baslik');
-  yenilik628Pencere.innerHTML='<div class="ivy628-baslik">'+a69Icon('<path d="M12 3 14.3 9.7 21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3Z"/>')+'<h3 id="ivy628Baslik">İVTS\'de Yenilikler!</h3></div>'+
+  const yenilik628Eski='<div class="ivy628-baslik">'+a69Icon('<path d="M12 3 14.3 9.7 21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3Z"/>')+'<h3 id="ivy628Baslik">İVTS\'de Yenilikler!</h3></div>'+
     '<div class="ivy628-icerik"><div class="ivy628-satir"><span class="ivy628-ikon">'+a69Icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>')+' </span><span class="ivy628-metin"><b>Vardiya Takvimi</b><small>Nöbet ve dinlenme günlerinizi görüntüleyin.</small></span></div>'+
     '<div class="ivy628-satir"><span class="ivy628-ikon yesil">'+a69Icon('<path d="M6 3h4l2 5-3 2c1.6 3 3 4.5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 3-2Z"/>')+'</span><span class="ivy628-metin"><b>Önemli Telefonlar Rehberi</b><small>Kurumları arayın, numaraları bulun ve yeni kayıt ekleyin.</small></span></div>'+
     '<button type="button" class="ivy628-kapat">Gördüm, Teşekkürler</button></div>';
+  const yenilik628Yeni=yenilik628Eski.slice(0,yenilik628Eski.indexOf('<div class="ivy628-icerik">'))+
+    '<div class="ivy628-icerik"><div class="ivy628-satir"><span class="ivy628-ikon">'+a69Icon('<circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 3V2m0 7v4l3 2"/>')+
+    '</span><span class="ivy628-metin"><b>Müdahale Süreleri</b><small>İlk araç çıkışından olay yerine varışa kadar geçen ortalama süreyi tüm ekipler, her vardiya ve Ketenli Müfrezesi için ayrı ayrı görebilirsiniz.</small></span></div>'+
+    '<button type="button" class="ivy628-kapat">Gördüm, Teşekkürler</button></div>';
+  yenilik628Pencere.innerHTML=yenilik628Eski;
   asistanBolum70.insertBefore(yenilik628Pencere,$('asistanKisayollar70'));
   function yenilik628PencereKapat(){
     if(!yenilik628Pencere.open)return;
@@ -1952,13 +1959,23 @@
   }
   function yenilik628Baslat(){
     const kim=yetkili&&!cikisAliyor?icapKimlik():'';
-    if(kim===yenilik628Sahip)return;
+    const yeni=Date.now()>=yenilik628Tarih;
+    const paket=yeni?yenilik628SurePaket:'asistan-20261230-01';
+    if(kim===yenilik628Sahip&&paket===yenilik628Paket)return;
+    if(paket!==yenilik628Paket){
+      yenilik628PencereKapat();
+      yenilik628Paket=paket;
+      yenilik628Pencere.innerHTML=yeni?yenilik628Yeni:yenilik628Eski;
+      yenilik628Pencere.querySelector('.ivy628-kapat').onclick=yenilik628PencereKapat;
+    }
     yenilik628PencereKapat();
     yenilik628Sahip=kim;yenilik628KartOturumu=false;
     yenilik628Nav(false);
     for(const etiket of yenilik628Kartlar.values())etiket.hidden=true;
     if(!kim)return;
-    if(!oku(yenilik628Anahtar('nav'),false)){
+    if(yeni){
+      yenilik628Nav(!oku(yenilik628Anahtar('kartlar'),false));
+    }else if(!oku(yenilik628Anahtar('nav'),false)){
       yenilik628Nav(true);
       yaz(yenilik628Anahtar('nav'),true);
     }
@@ -1976,10 +1993,25 @@
     yenilik628Nav(false);
     if(yenilik628KartOturumu||oku(yenilik628Anahtar('kartlar'),false))return;
     yenilik628KartOturumu=true;
-    for(const etiket of yenilik628Kartlar.values())etiket.hidden=false;
+    for(const [mod,etiket] of yenilik628Kartlar)
+      etiket.hidden=(mod==='sure')!==(yenilik628Paket===yenilik628SurePaket);
     yaz(yenilik628Anahtar('kartlar'),true);
     yenilik628PencereAc();
   }
+
+  function yenilik628TarihKontrol(){
+    if(document.hidden||Date.now()<yenilik628Tarih)return;
+    yenilik628Baslat();
+    if(asistanAktif70()&&!ayarPanel69.open)yenilik628Sekme('asistan');
+  }
+  function yenilik628Planla(){
+    const kalan=yenilik628Tarih-Date.now();
+    if(kalan>0)setTimeout(yenilik628Planla,Math.min(kalan+50,2147483647));
+    else yenilik628TarihKontrol();
+  }
+  document.addEventListener('visibilitychange',yenilik628TarihKontrol);
+  window.addEventListener('pageshow',yenilik628TarihKontrol);
+  yenilik628Planla();
   const asistanDevam611=mod=>ayarPanel69.open&&ayarMod69===mod&&asistanAktif70();
   // 6.2.6 — Yerleşik kurum telefonları ve personel tarafından eklenen ortak rehber.
   const tel626Muhtar='https://www.seydisehir.gov.tr/mahalle-muhtarlari';
