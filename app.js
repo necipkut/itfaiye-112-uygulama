@@ -281,7 +281,12 @@
   }
   const gorevAtanmadiUygun = (v) => !operasyonBitti(v) && !(v.dispatches || []).length && !String(v.varis ?? '').trim() && !String(v.ayrilis ?? '').trim();
   const kisiselSil = (v) => ({ ...v, telefon: '', adres: '', adres_not: '', aciklama: '', haber_veris: '' });
-  const kapaliTemizle = (v) => (v.salt_okunur68 || vakaKapali(v)) ? kisiselSil(v) : v;
+  function icapOkuma628(v){
+    return v.icap_okuma628===true && v.salt_okunur68===true && !operasyonBitti(v) && !veriVadesiDoldu(v)
+      && !!sahip56 && sahip56===icapKimlik() && Date.now()<bitis56 && performance.now()<icapSure628;
+  }
+  let icapSure628=0;
+  const kapaliTemizle = (v) => ((v.salt_okunur68 && !icapOkuma628(v)) || vakaKapali(v)) ? kisiselSil(v) : v;
   // Ayrıntılar sadece kısa süreli bellekte. Eski kart önbelleğini temizle.
   const vakaOnbellekYaz=()=>{try{localStorage.removeItem('vakalar');localStorage.removeItem('raporlar');}catch(_){}};
   let sunucu=[];
@@ -373,7 +378,7 @@
 
   let sira56=0,bitis56=0,alarm56=0,sahip56='',filo56=[],uyum56=true,ozet617=null;
   function temiz56(){
-    ++sira56; clearTimeout(alarm56); bitis56=0; sahip56=''; sunucu=[]; sonCizim=''; ozet617=null;
+    icapSure628=0; ++sira56; clearTimeout(alarm56); bitis56=0; sahip56=''; sunucu=[]; sonCizim=''; ozet617=null;
     if($('vakaSayac617'))vakaSayac617([],false);
     if($('acik'))$('acik').replaceChildren();
     if($('raporPerde')){ $('raporPerde').hidden=true; $('raporCerceve').src='about:blank'; $('raporDis').removeAttribute('href'); }
@@ -397,8 +402,8 @@
       if(!guncel())return;
       const t=oku('icapOturumDepo',null)?.access_token;
       if(!kim||!t)throw Error();
-      const bas=Date.now();
-      const {data:x,error}=await sb.functions.invoke('oturum-ac',{body:{token:t,islem:'liste56',ozet68:true}});
+      const bas=Date.now(),mono628=performance.now();
+      const {data:x,error}=await sb.functions.invoke('oturum-ac',{body:{token:t,islem:'liste56',ozet68:true,icap_okuma628:true}});
       if(!guncel())return;
       if(error||x?.kim!==kim||!Array.isArray(x.kartlar)||!Array.isArray(x.dolu)||!Number.isFinite(x.ttl)||x.ttl<=Date.now()-bas)throw Error();
       if(!$('raporPerde').hidden&&!x.kartlar.some(v=>!v.sadece_baslik&&!v.salt_okunur68&&String(v.id)===secili)){
@@ -411,6 +416,8 @@
       }
       if(icapBaglam&&x.kartlar.some(v=>v.salt_okunur68&&String(v.id)===String(icapBaglam.vakaId)))icapBaglam=null;
       sahip56=kim;bitis56=bas+Math.min(x.ttl,45000);filo56=x.dolu;uyum56=x.uyum===true;
+      if(document.hidden && x.kartlar.some(v=>v.icap_okuma628)){dusur56();return;}
+      icapSure628=mono628+Math.min(x.ttl,45000);
       sunucu=x.kartlar.map(kapaliTemizle);ozet617=x.ozet617||null;bagli=true;sonAlis=saat();yaz('sonAlis',sonAlis);
       clearTimeout(alarm56);
       alarm56=setTimeout(()=>{dusur56();yenile();},Math.max(0,bitis56-Date.now()));
@@ -624,7 +631,10 @@
       </div>
       <div class="govde">
         ${bolum('dosya','VAKA BİLGİLERİ',sat('Vaka No','#'+id)+sat('Olay Türü',esc(olayTur615(v.tur,v.tanim))))}
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri yetki kapsamı dışında olduğundan <strong style="font-weight:700">Kişisel Verilerin Korunması Kanunu</strong> güvenliği gereği gizlenmiştir.</p></div></div>
+        ${icapOkuma628(v) ?
+          bolum('tel','İLETİŞİM',sat('Haber Veriş Şekli',esc(v.haber_veris))+sat('Telefon',esc(v.telefon)))+
+          bolum('pin','ADRES',sat('Adres',esc(v.adres))+(v.adres_not?sat('Adres açıklaması',esc(v.adres_not)):'')+sat('Açıklama',esc(v.aciklama))) :
+          `<div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri yetki kapsamı dışında olduğundan <strong style="font-weight:700">Kişisel Verilerin Korunması Kanunu</strong> güvenliği gereği gizlenmiştir.</p></div></div>`}
         ${cagriBilgileri628(v)}
         ${bolum('arac','OPERASYON',gorevAtanmadi?'<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>':araclar+(v.icap_cagri?sat('İcap çağrısı',esc(kisa(v.icap_cagri))):''))}
         ${bolum('saat','ZAMAN ÇİZELGESİ',gorevAtanmadi?'<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>':`<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
@@ -1073,14 +1083,16 @@
     // Ağ yoksa da vardiya bitişi geldiğinde ekrandaki geçici verileri kaldır.
     const devirEkranTemizle=()=>{
       if (!yetkili || cikisAliyor) return;
-      if(sahip56&&(sahip56!==icapKimlik()||Date.now()>=bitis56)){dusur56();yenile();return;}
+      if(sahip56&&(sahip56!==icapKimlik()||Date.now()>=bitis56||performance.now()>=icapSure628)){dusur56();yenile();return;}
       if (sunucu.some(v=>vakaKapali(v) && (v.telefon||v.adres||v.adres_not||v.aciklama||v.haber_veris))) {
         sunucu=sunucu.map(kapaliTemizle); vakaOnbellekYaz(sunucu);
       }
       ciz();
     };
     setInterval(devirEkranTemizle,5000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)devirEkranTemizle()});
+    const icapGizle628=()=>{if(sunucu.some(v=>v.icap_okuma628))dusur56();};
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)devirEkranTemizle();else icapGizle628();});
+    window.addEventListener('pagehide',icapGizle628);
     window.addEventListener('offline',dusur56);
     window.addEventListener('storage',e=>{if(sahip56&&sahip56!==icapKimlik()){temiz56();kontrol();}});
     window.addEventListener('pageshow',e=>{if(e.persisted){temiz56();yenile();}});
