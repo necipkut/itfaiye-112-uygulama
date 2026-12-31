@@ -2214,7 +2214,6 @@
     ayarGovde69.innerHTML=secim+'<div class="a611-average"><span>Çıkış – Varış Ortalama Süresi</span><strong>'+esc(ort)+'</strong><span>'+esc(alt)+'</span></div>'+
       '<div class="a611-metrics"><div><b>'+esc(hazir?d.gecerli:'—')+'</b><small>Hesaba katılan vaka</small></div><div><b>'+esc(hazir?d.eksik:'—')+'</b><small>Eksik / geçersiz saat</small></div></div>'+
       '<div class="a611-card"><b>Başlangıç: 01.01.2027</b><p class="a69-note">Vaka alınma zamanı 1 Ocak 2027 00.00 (Türkiye saati) veya sonrası olan vakalar hesaplanır. İlk araç çıkışı ile olay yerine varış arasındaki süre kullanılır. Görev atanmayan ve çıkış/varış saati eksik vakalar ortalamaya alınmaz. Gece yarısını aşan süre ertesi güne aktarılır.</p></div>'+
-      (gruplu?'<p class="a69-note">İlk çıkan araç 42 AAJ 611 ise vaka Ketenli Müfrezesine, diğer vakalar karttaki merkez vardiyasına sayılır. Tümü her vakayı bir kez içerir.</p>':'')+
       (hata?'<p class="a69-note" role="status">'+esc(hata)+'</p>':'')+
       (hazir?'<p class="a69-note">Son hesaplama: '+esc(new Date(d.an).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}))+'</p>':'')+
       '<button type="button" class="a69-refresh" id="sureB611">Yenile</button>';
