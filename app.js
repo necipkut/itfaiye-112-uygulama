@@ -619,7 +619,7 @@
       </div>
       <div class="govde">
         ${bolum('dosya','VAKA BİLGİLERİ',sat('Vaka No','#'+id)+sat('Olay Türü',esc(olayTur615(v.tur,v.tanim))))}
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri istirahatteki vardiyalara KVKK güvenliği gereği gösterilmez.</p></div></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#334155"><span aria-hidden="true" style="font-size:20px">🔒</span><div><strong>İletişim ve adres bilgileri kapatıldı</strong><p style="font-size:13px;margin:5px 0 0">İletişim, adres ve açıklama bilgileri yetki kapsamı dışında olduğundan <strong style="font-weight:700">Kişisel Verilerin Korunması Kanunu</strong> güvenliği gereği gizlenmiştir.</p></div></div>
         ${cagriBilgileri628(v)}
         ${bolum('arac','OPERASYON',gorevAtanmadi?'<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>':araclar+(v.icap_cagri?sat('İcap çağrısı',esc(kisa(v.icap_cagri))):''))}
         ${bolum('saat','ZAMAN ÇİZELGESİ',gorevAtanmadi?'<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>':`<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
