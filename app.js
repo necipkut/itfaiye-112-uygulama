@@ -2162,17 +2162,37 @@
     const h=Math.floor(sn/3600),m=Math.floor(sn%3600/60),s=sn%60;
     return (h?h+' sa ':'')+m+' dk '+String(s).padStart(2,'0')+' sn';
   }
-  function sureCiz611(d,hata=''){
+  const sureBirim628={tumu:'Tümü',1:'1. Vardiya',2:'2. Vardiya',3:'3. Vardiya',ketenli:'Ketenli Müfrezesi'};
+  let sureSecim628='tumu';
+  function sureCiz611(ozet,hata=''){
+    const gruplu=ozet?.ok===true && ['1','2','3','ketenli'].every(k=>{
+      const g=ozet.gruplar?.[k];
+      return Number.isSafeInteger(g?.gecerli)&&g.gecerli>=0&&Number.isSafeInteger(g.eksik)&&g.eksik>=0&&
+        (g.gecerli===0?g.ortalama_sn===null:Number.isInteger(g.ortalama_sn)&&g.ortalama_sn>=0&&g.ortalama_sn<86400);
+    });
+    if(!gruplu&&ozet?.ok)sureSecim628='tumu';
+    const d=gruplu&&sureSecim628!=='tumu'?{...ozet,...ozet.gruplar[sureSecim628]}:ozet;
+    const secim=gruplu?'<label for="sureBirim628" style="display:block;color:#173e5c;font-weight:700;margin-bottom:6px">Vardiya / Müfreze</label>'+
+      '<select id="sureBirim628" style="display:block;width:100%;box-sizing:border-box;min-height:46px;border:1px solid #b3c7da;border-radius:12px;background:#f3f8fc;color:#173e5c;padding:10px;font:700 16px system-ui;margin-bottom:12px">'+
+      ['tumu','1','2','3','ketenli'].map(k=>'<option value="'+k+'"'+(k===sureSecim628?' selected':'')+'>'+sureBirim628[k]+'</option>').join('')+'</select>':'';
     const hazir=d?.ok===true;
     const basladi=hazir&&Date.parse(d.an)>=Date.parse(d.baslangic);
     const ort=hazir&&basladi&&d.gecerli>0?sureYazi611(d.ortalama_sn):'—';
     const alt=!hazir?'Hesaplama verisi alınamadı':!basladi?'1 Ocak 2027’de hesaplama başlayacak':!d.gecerli?'Henüz geçerli çıkış–varış kaydı yok':'İlk çıkan araç esas alınır';
-    ayarGovde69.innerHTML='<div class="a611-average"><span>Çıkış – Varış Ortalama Süresi</span><strong>'+esc(ort)+'</strong><span>'+esc(alt)+'</span></div>'+
+    ayarGovde69.innerHTML=secim+'<div class="a611-average"><span>Çıkış – Varış Ortalama Süresi</span><strong>'+esc(ort)+'</strong><span>'+esc(alt)+'</span></div>'+
       '<div class="a611-metrics"><div><b>'+esc(hazir?d.gecerli:'—')+'</b><small>Hesaba katılan vaka</small></div><div><b>'+esc(hazir?d.eksik:'—')+'</b><small>Eksik / geçersiz saat</small></div></div>'+
       '<div class="a611-card"><b>Başlangıç: 01.01.2027</b><p class="a69-note">Vaka alınma zamanı 1 Ocak 2027 00.00 (Türkiye saati) veya sonrası olan vakalar hesaplanır. İlk araç çıkışı ile olay yerine varış arasındaki süre kullanılır. Görev atanmayan ve çıkış/varış saati eksik vakalar ortalamaya alınmaz. Gece yarısını aşan süre ertesi güne aktarılır.</p></div>'+
+      (gruplu?'<p class="a69-note">İlk çıkan araç 42 AAJ 611 ise vaka Ketenli Müfrezesine, diğer vakalar karttaki merkez vardiyasına sayılır. Tümü her vakayı bir kez içerir.</p>':'')+
       (hata?'<p class="a69-note" role="status">'+esc(hata)+'</p>':'')+
       (hazir?'<p class="a69-note">Son hesaplama: '+esc(new Date(d.an).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}))+'</p>':'')+
       '<button type="button" class="a69-refresh" id="sureB611">Yenile</button>';
+    if(gruplu)$('sureBirim628').onchange=e=>{
+      const k=e.target.value;
+      if(!['tumu','1','2','3','ketenli'].includes(k)||!asistanDevam611('sure'))return;
+      sureSecim628=k;
+      sureCiz611(ozet);
+      $('sureBirim628').focus({preventScroll:true});
+    };
     $('sureB611').onclick=sureOku611;
   }
   async function sureOku611(){
@@ -2191,7 +2211,7 @@
       if(devam())sureCiz611(data);
     }catch(e){if(devam())sureCiz611(null,e.message||'Veri alınamadı.');}
   }
-  $('asistan611-sure').onclick=()=>{if(ayarAc69('Müdahale Süreleri','sure'))sureOku611()};
+  $('asistan611-sure').onclick=()=>{if(ayarAc69('Müdahale Süreleri','sure')){sureSecim628='tumu';sureOku611()}};
 
   // 6.1.2 — Yerel, salt okunur eğitim rehberi. Renkli kutular etiket örneği değil, metinli sınıf özetidir.
   const teknikAdr612=[
