@@ -286,6 +286,25 @@
       && !!sahip56 && sahip56===icapKimlik() && Date.now()<bitis56 && performance.now()<icapSure628;
   }
   let icapSure628=0;
+  const operasyon180=v=>v?.icap_operasyon180===true && icapOkuma628(v);
+  const devam180=new Set();
+  // Geçici işlemleri kalıcı çevrimdışı kuyruğa koyma. Sunucu her işlemi yeniden doğrular.
+  async function geciciIslem180(v,fn,a){
+    const kim=icapKimlik(),no=String(v.id);
+    if(!operasyon180(v)||devam180.has(no))return;
+    if(fn!=='vaka_cikis'&&!(fn==='vaka_asama'&&a.p_duzelt===false&&['varis','ayrilis','yol_donus','donus'].includes(a.p_alan)))return;
+    devam180.add(no);
+    try{
+      const r=await vakaIslem(fn,a,kim);
+      if(kim!==icapKimlik()||!yetkili||cikisAliyor)return;
+      if(r.error)tost(r.error.message||'İşlem doğrulanamadı. Kartı kontrol edin.');
+      else{
+        if(fn==='vaka_asama'&&['yol_donus','donus'].includes(a.p_alan))dusur56();
+        tost('İşlem kaydedildi.');
+      }
+    }catch{if(kim===icapKimlik())tost('Sunucu onayı alınamadı. Tekrarlamadan önce kartı kontrol edin.');}
+    finally{devam180.delete(no);if(kim===icapKimlik()&&yetkili&&!cikisAliyor)void yenile();}
+  }
   const kapaliTemizle = (v) => ((v.salt_okunur68 && !icapOkuma628(v)) || vakaKapali(v)) ? kisiselSil(v) : v;
   // Ayrıntılar sadece kısa süreli bellekte. Eski kart önbelleğini temizle.
   const vakaOnbellekYaz=()=>{try{localStorage.removeItem('vakalar');localStorage.removeItem('raporlar');}catch(_){}};
@@ -317,7 +336,13 @@
   }
 
   function islem(fn, a) {
-    if(sunucu.some(v=>v.salt_okunur68&&String(v.id)===String(a?.p_id)))return;
+    if(!a?.p_id)return;
+    const hedef180=sunucu.find(v=>String(v.id)===String(a?.p_id));
+    if(hedef180?.salt_okunur68){
+      if(operasyon180(hedef180))void geciciIslem180(hedef180,fn,a);
+      else tost('İşlem yetkisi sona erdi.');
+      return;
+    }
     kuyruk.push({ fn, a, kimlik: icapKimlik() });
     yaz('kuyruk', kuyruk);
     ciz();
@@ -410,7 +435,7 @@
         $('raporPerde').hidden=true; $('raporCerceve').src='about:blank'; $('raporDis').removeAttribute('href'); clearInterval(raporTekrar);
       }
       // Rol değişikliği sırasında açık kalmış vaka işlem pencerelerini kapat.
-      if(secili!==null&&x.kartlar.some(v=>v.salt_okunur68&&String(v.id)===String(secili))){
+      if(secili!==null&&!x.kartlar.some(v=>!v.sadece_baslik&&String(v.id)===String(secili)&&(!v.salt_okunur68||v.icap_operasyon180===true))){
         for(const d of ['dlgOnay','dlgArac','dlgSaat'])if($(d)?.open)$(d).close('iptal');
         secili=null;bekleyen=null;
       }
@@ -643,7 +668,8 @@
   }
 
   function kart(v) {
-    if(v.salt_okunur68)return kartOzet68(v);
+    const gecici180=operasyon180(v);
+    if(v.salt_okunur68&&!gecici180)return kartOzet68(v);
     if(v.sadece_baslik)return '<article class="kart"><div class="v55" style="background:#34465a"><h3>'+esc(v.tanim)+'</h3></div></article>';
     const id = esc(v.id);
     const kapali = vakaKapali(v);
@@ -654,6 +680,8 @@
     const siradaki = ASAMALAR.find(([k]) => !asamaSaat(v, k));
     const adim = ([k, ad]) => {
       const t = asamaSaat(v, k);
+      if(gecici180&&t)return `<li class="ad tamam"><i>${ik('tik')}</i><span>${ad}</span><span class="ozetSaat68">${esc(kisa(t))}</span></li>`;
+      if(gecici180&&!v.dispatches.length&&k!=='cikis')return `<li class="ad"><i></i><span>${ad}</span><span>—</span></li>`;
       if (t) return `<li class="ad tamam"><i>${ik('tik')}</i><span>${ad}</span><button data-is="${k}" class="saat-et" aria-label="${ad} saatini düzelt">${esc(kisa(t))}${ik('kalem')}</button></li>`;
       if (siradaki && siradaki[0] === k) return `<li class="ad sira"><i></i><span>${ad}</span><button data-is="${k}" class="kaydet">ŞİMDİ KAYDET</button></li>`;
       return `<li class="ad"><i></i><span>${ad}</span><button data-is="${k}" class="kucuk">Kaydet</button></li>`;
@@ -678,10 +706,10 @@
         ${cagriBilgileri628(v)}
         ${bolum('arac', 'OPERASYON', gorevAtanmadi ? '<p class="not">Görev atanmadığı için araç çıkışı yapılmadı.</p>' : araclar + (v.dispatches.length && !tamamlandi ? `<button class="btn ikili b-arac" data-is="arac">${ik('arac')}Araç ekle</button>` : ''))}
         ${bolum('saat', 'ZAMAN ÇİZELGESİ', gorevAtanmadi ? '<p class="not">Görev atanmadı. Çıkış ve dönüş saatleri oluşturulmadı.</p>' : `<ol class="adimlar">${ASAMALAR.map(adim).join('')}</ol>`)}
-        ${gorevAtanmadiUygun(v) ? `<button type="button" class="btn ikili" style="background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;width:100%;min-height:50px;margin-top:12px" data-is="gorev-atanmadi">${ik('tik')}Görev Atanmadı – Vakayı Kapat</button>` : ''}
+        ${!gecici180 && gorevAtanmadiUygun(v) ? `<button type="button" class="btn ikili" style="background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;width:100%;min-height:50px;margin-top:12px" data-is="gorev-atanmadi">${ik('tik')}Görev Atanmadı – Vakayı Kapat</button>` : ''}
       </div>
-      ${gorevAtanmadi ? '' : `<button class="icap-btn ${v.icap_cagri ? 'yapildi' : ''}" data-icap="${id}">${ik('tel')}<span>${v.icap_cagri ? 'İcap Görevlisi Çağrısı yapıldı ✓ · ' + esc(kisa(v.icap_cagri)) : 'İcap Görevli Çağrısı'}</span></button>`}
-      <button class="rapor-btn" data-is="rapor">${ik('rapor')}${raporlu ? 'Olay yeri raporu ✓ · düzenle' : 'Olay yeri raporu'}</button>
+      ${gecici180 || gorevAtanmadi ? '' : `<button class="icap-btn ${v.icap_cagri ? 'yapildi' : ''}" data-icap="${id}">${ik('tel')}<span>${v.icap_cagri ? 'İcap Görevlisi Çağrısı yapıldı ✓ · ' + esc(kisa(v.icap_cagri)) : 'İcap Görevli Çağrısı'}</span></button>`}
+      ${gecici180?'':`<button class="rapor-btn" data-is="rapor">${ik('rapor')}${raporlu ? 'Olay yeri raporu ✓ · düzenle' : 'Olay yeri raporu'}</button>`}
     </article>`;
   }
 
@@ -783,7 +811,8 @@
     secili = kartEl.dataset.id;
     const v = vakaBul(secili);
     const is = b.dataset.is;
-    if (!v || v.salt_okunur68) return;
+    if (!v) return;
+    if(v.salt_okunur68&&(!operasyon180(v)||!['arac','cikis','varis','ayrilis','yol_donus','donus'].includes(is)||(is!=='arac'&&asamaSaat(v,is))))return;
     if (is === 'gorev-atanmadi') { gorevAtanmadiKapat(secili, b); return; }
     if (v.gorev_atanmadi_at && is !== 'rapor') return;
     if (is === 'arac' || (is === 'cikis' && !v.dispatches.length)) {
@@ -827,7 +856,7 @@
   $('dlgSaat').addEventListener('close', () => {
     if ($('dlgSaat').returnValue !== 'tamam') return;
     const v = vakaBul(secili);
-    if (!v) return;
+    if (!v || v.salt_okunur68) return;
     let n = 0;
     Object.entries(SAAT_KUTU).forEach(([k, id]) => {
       const yeni = $(id).value;
