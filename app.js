@@ -227,6 +227,9 @@
     }
     #acik .v55 .v619-kind::after{border-left-width:0}
     #acik .v55 .v617-vardiya::after,#acik .v55 .v618-durum .v55-state::after{border-right-width:0}
+    #acik .v55 .v55-top.v628-ketenli{grid-template-columns:minmax(0,1fr) 128px;column-gap:8px}
+    #acik .v55 .v628-ketenli .v617-vardiya{grid-template-columns:minmax(0,1fr);padding:7px 3px 9px;row-gap:2px}
+    #acik .v55 .v628-ketenli .v628-birim{display:block;font:650 12px/1.2 system-ui;white-space:normal;overflow-wrap:normal}
     #acik .kart{box-shadow:none}
     #acik .sat .v628-zaman-deger{
       font-size:clamp(12px,3.6vw,14px);font-variant-numeric:tabular-nums;
@@ -504,13 +507,15 @@
         ? k : k.slice(0,1) + k.slice(1).toLocaleLowerCase('tr-TR')).join(' ');
     };
     const vardiya = [1,2,3].includes(v.vaka_vardiya617)?v.vaka_vardiya617:null;
-    const vardiyaHtml = '<div class="v617-vardiya" title="Vakanın sisteme ilk kaydedildiği nöbet"'+(vardiya?' data-v="'+vardiya+'"':'')+'>'+(vardiya?vardiya+'. Vardiya':'Vardiya doğrulanamadı')+'</div>';
+    const ketenli628 = v.ketenliMufreze628===true && !v.salt_okunur68 && !v.sadece_baslik && !vakaKapali(v);
+    const birim628 = ketenli628 ? '<span class="v628-birim">Ketenli Müfrezesi</span>' : '';
+    const vardiyaHtml = '<div class="v617-vardiya" title="Vakanın sisteme ilk kaydedildiği nöbet"'+(vardiya?' data-v="'+vardiya+'"':'')+'>'+(vardiya?vardiya+'. Vardiya':'Vardiya doğrulanamadı')+birim628+'</div>';
     const ikiSatir628 = ['Görev Tamamlandı','Vaka Kapatıldı','Veri kilitlendi'].includes(durum);
     const [ilk628, son628] = durum.split(' ');
     const durumHtml = ikiSatir628
       ? '<span class="v628-durum-ilk">'+esc(ilk628)+'</span> <span class="v628-durum-son">'+esc(son628)+'</span>'
       : esc(durum);
-    return `<div class="v55-top"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
+    return `<div class="v55-top${ketenli628?' v628-ketenli':''}"><div class="v55-title"><small>MÜDAHALE TÜRÜ</small>
       <div class="v619-kind"><h3>${esc(bicim(parca ? parca[1] : metin) || 'Belirtilmemiş')}</h3>
       ${parca ? '<span class="v55-sub">'+esc(bicim(parca[2]))+'</span>' : ''}</div></div>
       <div class="v618-durum">${vardiyaHtml}<span class="v55-state${ikiSatir628 ? ' v628-iki-satir' : durum === 'Açık Vaka' ? ' v628-acik' : ''}"><span class="v619-state-label">${durumHtml}</span></span></div></div>`;
