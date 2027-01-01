@@ -2110,7 +2110,7 @@
       const gruplar=[...tel626Grup,
         ['ortak','Personel Tarafından Eklenenler','#525ba1','#eceefe',paylasilan],
         ['muhtar','Mahalle Muhtarları','#11736e','#d9f5ed',[
-          ['Seydişehir Mahalle Muhtarları','Güncel iletişim bilgileri','',tel626Muhtar]]]];
+          ['Seydişehir Mahalle Muhtarları','Kaynak: Seydişehir Kaymakamlığı Resmî İnternet Sitesi','',tel626Muhtar]]]];
       let telefon=0,baglanti=0;
       const html=gruplar.map(([key,g,ink,tint,rows])=>{
         const bulunan=rows.filter(([a,n,t])=>tel626Eslesir(ara.value,g,a,n,t));
