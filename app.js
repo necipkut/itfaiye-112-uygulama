@@ -1633,9 +1633,8 @@
     const uyari=!uyum56?'<p class="a69-note">Aktif vardiya doğrulanamadı veya takvimle uyuşmuyor; bu ekran planlanan nöbetleri gösterir.</p>':'';
     ayarGovde69.innerHTML='<div class="a69-calbar"><button type="button" id="ayarOnceki69" aria-label="Önceki ay">‹</button><b>'+ayarAyAd69[ayarAy69]+' '+ayarYil69+'</b><button type="button" id="ayarSonraki69" aria-label="Sonraki ay">›</button></div>'+
       '<button type="button" class="a69-today" id="ayarBugun69">Bugüne dön</button>'+
-      '<div class="a69-duty"><strong>Şu an takvime göre: '+n+'. Vardiya</strong><br>Nöbet değişimi her gün saat 09.00</div>'+
+      '<div class="a69-duty"><strong>Şu an nöbetçi: '+n+'.Vardiya</strong><br>Nöbet değişimi her gün saat 09.00</div>'+
       '<div class="a69-grid">'+ayarTakvimHtml69(ayarYil69,ayarAy69,t)+'</div>'+
-      '<div class="a69-legend"><span class="a69-v1">1. Vardiya</span><span class="a69-v2">2. Vardiya</span><span class="a69-v3">3. Vardiya</span></div>'+
       '<p class="a69-note">Her renk, o gün 09.00’da başlayıp ertesi gün 09.00’da biten nöbeti gösterir. Çerçeveli gün bugündür.</p>'+uyari;
     const ayDegistir=(delta)=>{
       const date=new Date(Date.UTC(ayarYil69,ayarAy69+delta,1));
